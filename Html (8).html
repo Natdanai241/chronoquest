@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CHRONO QUEST — ศึกพิชิตเส้นเวลา</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#e2bf72;--teal:#5fe0d0;--red:#ff6b6b;--green:#5be39a;--mut:#a3abd0;--cw:124px;--ch:178px}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
+body{font-family:Prompt,Tahoma,system-ui,sans-serif;background:#070b1a;color:#eef1ff;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}input{font:inherit}
+#bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(1100px 650px at 75% -10%,#1f2d66,transparent 60%),radial-gradient(900px 600px at -5% 110%,#40260d,transparent 55%),linear-gradient(#070b1a,#0a1030)}
+#bg i{position:absolute;left:50%;top:50%;border-radius:50%;border:1px dashed rgba(226,191,114,.1);transform:translate(-50%,-50%);animation:spin 200s linear infinite}
+#bg i:nth-child(1){width:70vmax;height:70vmax}#bg i:nth-child(2){width:112vmax;height:112vmax;border-style:dotted;animation-direction:reverse}
+#bg i:nth-child(3){width:40vmax;height:40vmax;background:conic-gradient(rgba(95,224,208,.06),transparent 22%,transparent 78%,rgba(226,191,114,.06));animation-duration:90s}
+#bg b{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.6;animation:tw 4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.08}}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+.svgw{position:absolute;inset:0;pointer-events:none}
+.emb,.mini{position:relative;flex:0 0 auto}
+.screen{flex:1;overflow:auto;padding:22px 14px 48px;display:flex;flex-direction:column;align-items:center}
+.wrap{width:min(980px,100%);display:flex;flex-direction:column;gap:14px}
+.panel{background:linear-gradient(180deg,rgba(24,32,70,.94),rgba(12,17,40,.95));border:1px solid rgba(226,191,114,.28);border-radius:18px;padding:18px;box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+h2{font-family:Cinzel,Prompt,serif;color:var(--gold);font-size:1.3rem}h3{color:#ffe6a8;margin-bottom:6px;font-size:1.05rem}h4{color:var(--gold);font-size:.95rem;margin-bottom:8px;font-weight:600}
+p{line-height:1.6}.mut{color:var(--mut);font-size:.86rem}
+.btn{border-radius:12px;padding:11px 20px;font-weight:600;background:rgba(255,255,255,.07);border:1px solid rgba(226,191,114,.38);transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.18)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.gold{background:linear-gradient(180deg,#f6dc98,#c89a3e 55%,#a4772a);color:#2a1a05;border-color:#ffe9b0;box-shadow:0 6px 18px rgba(226,191,114,.25)}
+.btn.go{animation:glow 1.4s ease-in-out infinite;padding:10px 18px}
+@keyframes glow{50%{box-shadow:0 0 24px rgba(246,220,152,.85)}}
+.btn.big{font-size:1.08rem;padding:14px 26px}.btn.sm{padding:7px 12px;font-size:.85rem}
+.ib{width:38px;height:38px;border-radius:10px;border:1px solid rgba(226,191,114,.3);background:rgba(255,255,255,.06);font-size:17px;display:grid;place-items:center;flex:0 0 auto}.ib.off{opacity:.35}.ib.on{background:rgba(95,224,208,.2);border-color:var(--teal)}
+.abar{position:fixed;top:10px;right:10px;display:flex;gap:6px;z-index:5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.logo{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.emb{width:120px;height:120px;filter:drop-shadow(0 0 18px rgba(226,191,114,.45));animation:fl 6s ease-in-out infinite}
+.mini{width:30px;height:30px}
+.l1{font-family:Cinzel,serif;font-weight:800;font-size:clamp(2rem,7vw,3.4rem);letter-spacing:.08em;background:linear-gradient(#fff4cf,#e2bf72 55%,#9a6b22);-webkit-background-clip:text;background-clip:text;color:transparent}
+.l2{font-family:Cinzel,serif;color:var(--teal);letter-spacing:.28em;font-size:clamp(.6rem,2.2vw,.86rem)}
+.l3{font-size:clamp(1.3rem,4.5vw,1.85rem);font-weight:600;color:#fff3d6;text-shadow:0 0 18px rgba(95,224,208,.45)}
+@keyframes fl{50%{transform:translateY(-6px)}}
+.tag{max-width:560px;text-align:center;color:#cfd6f5;margin:6px 0}
+.mbtns{display:flex;flex-direction:column;gap:10px;width:min(380px,92%);margin:12px 0}
+.show{display:flex;justify-content:center;padding:12px}.show>*{margin:0 -14px}
+.show>:nth-child(1){transform:rotate(-9deg) translateY(10px)}.show>:nth-child(3){transform:rotate(9deg) translateY(10px)}.show>:nth-child(2){z-index:2}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.mode{text-align:left;padding:22px;border-radius:18px;border:1px solid rgba(226,191,114,.35);background:linear-gradient(160deg,rgba(40,52,110,.9),rgba(14,20,46,.95));transition:transform .15s}
+.mode:hover{transform:translateY(-4px);border-color:var(--gold)}.mode .mi{font-size:2.5rem}.mode ul{margin:8px 0 0 18px;color:#cfd6f5;font-size:.9rem;line-height:1.7}
+.field{display:flex;flex-direction:column;gap:6px;font-size:.9rem;color:var(--mut);margin-bottom:10px}
+.field input{background:rgba(0,0,0,.35);border:1px solid rgba(226,191,114,.35);border-radius:10px;padding:10px 12px;color:#fff;font-size:1rem}
+.codein{text-transform:uppercase;letter-spacing:.4em;font-family:Cinzel,monospace;text-align:center;font-size:1.3rem!important}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.sec{margin-bottom:14px}.ro .pill,.ro .rs,.ro .tog{pointer-events:none}
+.rsg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.rs{text-align:left;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04)}
+.rs.on{border-color:var(--gold);background:linear-gradient(160deg,rgba(226,191,114,.2),rgba(226,191,114,.04));box-shadow:0 0 0 1px var(--gold)}
+.rs b{display:block;margin-bottom:4px;color:#ffe6a8}.rs span{font-size:.84rem;color:#cfd6f5;line-height:1.5}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{padding:7px 13px;border-radius:30px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);font-size:.86rem}
+.pill.on{background:linear-gradient(#f6dc98,#c89a3e);color:#2a1a05;border-color:#ffe9b0;font-weight:600}
+.tog{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.08);cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:#e2bf72;margin-top:3px;flex:0 0 auto}.tog small{display:block;color:var(--mut);font-size:.8rem}
+.pool{font-size:.88rem;color:var(--teal)}.pool.bad{color:var(--red)}
+.cta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.rcode{font-family:Cinzel,monospace;font-size:2.3rem;letter-spacing:.3em;color:var(--teal);text-shadow:0 0 18px rgba(95,224,208,.5)}
+.seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.seat{padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.12);border-left:5px solid var(--pc);background:rgba(255,255,255,.04);font-size:.9rem;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.seat.empty{opacity:.4;border-style:dashed}
+.nst{background:rgba(255,207,107,.12);border:1px solid rgba(255,207,107,.4);color:#ffdc8a;padding:7px 12px;font-size:.86rem;text-align:center}
+.note{font-size:.8rem;color:var(--mut);line-height:1.6}
+.rules li{margin:0 0 6px 18px;line-height:1.55;font-size:.92rem}
+/* ---------- CARDS ---------- */
+.card{position:relative;width:var(--cw);height:var(--ch);flex:0 0 auto;border-radius:12px;padding:4px;background:linear-gradient(145deg,#f7dc96,#9a6b22 38%,#f1d38a 62%,#7a5216);box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.45);display:flex;flex-direction:column;color:#2a1d0c;transition:transform .2s,box-shadow .2s;user-select:none;-webkit-user-select:none}
+.card .art{position:relative;height:50%;border-radius:8px 8px 3px 3px;overflow:hidden;background:linear-gradient(165deg,var(--c1),var(--c2));box-shadow:inset 0 0 18px rgba(0,0,0,.5)}
+.card .emo{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);font-size:calc(var(--cw)*.33);filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));line-height:1}
+.card .cico{position:absolute;top:5px;right:5px;width:calc(var(--cw)*.19);height:calc(var(--cw)*.19);border-radius:50%;background:radial-gradient(#fff6dd,#d9b45f);display:grid;place-items:center;font-size:calc(var(--cw)*.095);border:1px solid #7a5216}
+.card .body{flex:1;margin-top:3px;border-radius:3px 3px 8px 8px;background:radial-gradient(circle at 30% 20%,#fbf3dd,#efdcb2 70%,#e0c48f);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px;text-align:center;min-height:0;box-shadow:inset 0 0 10px rgba(122,82,22,.35);border:1px solid rgba(122,82,22,.3)}
+.card .ttl{font-weight:600;font-size:max(9px,calc(var(--cw)*.084));line-height:1.27;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .en{font-size:max(7px,calc(var(--cw)*.055));opacity:.6;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.card .dv{width:60%;height:1px;background:linear-gradient(90deg,transparent,#a77b2c,transparent);flex:0 0 auto}
+.card .shine{position:absolute;inset:0;border-radius:12px;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%);background-size:260% 100%;background-position:120% 0;transition:background-position .9s ease;z-index:3;opacity:.7}
+.hc:hover .shine,.card.sel .shine,.card.flip .shine{background-position:-30% 0}
+.date{width:100%;border-radius:6px;line-height:1.05;margin-top:2px}
+.date.hid{background:repeating-linear-gradient(45deg,#2b2140 0 6px,#362a52 6px 12px);color:var(--gold);letter-spacing:2px;font-size:max(8px,calc(var(--cw)*.075));padding:5px 2px;font-family:Cinzel,serif}
+.date.shown{background:linear-gradient(#22336a,#111a3c);color:#ffe7a8;padding:3px 2px;box-shadow:inset 0 0 0 1px rgba(226,191,114,.7)}
+.date.shown b{display:block;font-family:Cinzel,Prompt,serif;font-size:max(10px,calc(var(--cw)*.12));font-weight:800}.date.shown i{font-style:normal;font-size:max(7px,calc(var(--cw)*.058))}
+.card.sel{transform:translateY(-14px) scale(1.04);box-shadow:0 0 0 3px var(--teal),0 14px 30px rgba(95,224,208,.45)}
+.card.ghost{outline:3px dashed var(--teal);outline-offset:3px;animation:pu 1.2s ease-in-out infinite}
+@keyframes pu{50%{outline-color:rgba(95,224,208,.3);transform:translateY(-4px)}}
+.card.hl{box-shadow:0 0 0 3px #ffd76a,0 0 22px #ffd76a}.card.ok{box-shadow:0 0 0 3px var(--green),0 0 28px var(--green)}.card.wrong{box-shadow:0 0 0 3px var(--red),0 0 28px var(--red)}
+.flip{animation:flip .9s cubic-bezier(.2,.7,.3,1)}
+@keyframes flip{0%{transform:perspective(600px) rotateY(90deg) scale(1.2)}55%{transform:perspective(600px) rotateY(-14deg) scale(1.1)}100%{transform:none}}
+.card.drag{position:fixed;z-index:99;pointer-events:none;transform:translate(-50%,-60%) rotate(-4deg) scale(1.05)}
+.cback{width:var(--cw);height:var(--ch);border-radius:12px;position:relative;background:radial-gradient(circle at 50% 45%,#2c3c7a,#121a3a 65%);border:3px solid #c9a24f;box-shadow:0 8px 18px rgba(0,0,0,.5);flex:0 0 auto}
+.cback:before{content:'';position:absolute;inset:8px;border:1px solid rgba(226,191,114,.55);border-radius:8px;background:repeating-conic-gradient(from 0deg at 50% 45%,rgba(226,191,114,.16) 0 2deg,transparent 2deg 15deg)}
+.cback:after{content:'⌛';position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--cw)*.3)}
+/* ---------- GAME ---------- */
+.game{flex:1;display:flex;flex-direction:column;min-height:0}
+.top{display:flex;align-items:center;gap:8px;padding:7px 10px;background:linear-gradient(rgba(6,9,22,.95),rgba(6,9,22,.78));border-bottom:1px solid rgba(226,191,114,.25);position:relative;z-index:5}
+.brand{display:flex;align-items:center;gap:7px;font-family:Cinzel,serif;color:var(--gold);font-weight:800;white-space:nowrap}
+.room{font-family:Cinzel,monospace;background:rgba(95,224,208,.12);border:1px solid rgba(95,224,208,.5);color:var(--teal);border-radius:8px;padding:4px 9px;font-size:.85rem;white-space:nowrap}
+.gi{color:var(--mut);font-size:.8rem;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;gap:5px;margin-left:auto}
+.prog{height:3px;background:rgba(255,255,255,.07);flex:0 0 auto}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .6s;box-shadow:0 0 8px var(--teal)}
+.ps{display:flex;gap:8px;overflow-x:auto;padding:7px 10px;flex:0 0 auto}
+.pc{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:.85rem;transition:box-shadow .3s}
+.pc.cur{border-color:var(--pc);box-shadow:0 0 0 1px var(--pc),0 0 16px var(--pc);background:rgba(255,255,255,.1)}.pc.off{filter:grayscale(1);opacity:.55}
+.pc .dot{width:28px;height:28px;border-radius:50%;background:var(--pc);display:grid;place-items:center;color:#0a0f22;font-weight:700;flex:0 0 auto}.pc .st{color:var(--mut);font-size:.74rem;white-space:nowrap}
+.pips{display:flex;gap:2px;margin-top:3px}.pips i{width:6px;height:9px;border-radius:2px;background:var(--pc);opacity:.85}
+.board{flex:1;min-height:0;display:flex}.board.dense{--cw:100px;--ch:144px}
+.tlw{flex:1;overflow-x:auto;overflow-y:hidden;display:flex;align-items:center;background:radial-gradient(ellipse at center,rgba(95,224,208,.06),transparent 70%)}
+.tl{position:relative;display:flex;align-items:center;gap:6px;padding:30px 20px 24px;min-width:max-content;margin:auto}
+.tl:before{content:'';position:absolute;left:0;right:0;top:50%;height:3px;transform:translateY(-50%);background:linear-gradient(90deg,transparent,var(--gold) 4%,#fff2c4 50%,var(--gold) 96%,transparent);box-shadow:0 0 14px rgba(226,191,114,.7)}
+.tl>*{position:relative;z-index:1}
+.tle{color:var(--gold);font-size:.72rem;background:#0b1129;border:1px solid rgba(226,191,114,.45);padding:4px 9px;border-radius:20px;white-space:nowrap}
+.slot{width:8px;height:40px;flex:0 0 auto;border:0;background:none}
+.slot.on{width:42px;height:calc(var(--ch)*.78);border:2px dashed rgba(95,224,208,.6);border-radius:12px;background:rgba(8,20,30,.85);color:var(--teal);font-size:20px;animation:br 1.6s ease-in-out infinite}
+.slot.on:hover,.slot.over{background:rgba(95,224,208,.35)!important;transform:scale(1.1)}
+@keyframes br{50%{border-color:#5fe0d0;box-shadow:0 0 14px rgba(95,224,208,.55)}}
+.gbtn{background:none;border:0;padding:0;position:relative;flex:0 0 auto;border-radius:12px}
+.gtag{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:.72rem;background:var(--teal);color:#062022;padding:2px 9px;border-radius:12px;font-weight:700;white-space:nowrap;z-index:4;box-shadow:0 0 12px rgba(95,224,208,.6)}
+.act{position:relative;z-index:6;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:7px 10px;background:rgba(6,9,22,.8);border-top:1px solid rgba(226,191,114,.2);min-height:52px}
+.hint{font-size:.9rem;text-align:center}.hint.g{color:var(--teal);text-shadow:0 0 10px rgba(95,224,208,.5)}
+.nb{max-width:min(420px,44vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.84rem;color:#dfe5ff}
+.dots:after{content:'';animation:dt 1.2s steps(4) infinite}@keyframes dt{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.hw{position:relative;z-index:4;background:linear-gradient(rgba(10,14,34,.5),rgba(4,6,16,.95));flex:0 0 auto}.hl2{font-size:.76rem;color:var(--mut);padding:6px 14px 0}
+.hand{display:flex;gap:10px;overflow-x:auto;padding:18px 14px 12px;min-height:calc(var(--ch) + 30px)}
+.hc{background:none;border:0;padding:0;touch-action:pan-x;flex:0 0 auto;border-radius:12px;position:relative}.hc:hover .card:not(.sel){transform:translateY(-6px)}
+.hc .kn{position:absolute;left:6px;top:6px;z-index:4;font-size:.65rem;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;padding:0 5px}
+.sheetbg{position:fixed;inset:0;z-index:39;background:rgba(3,5,14,.5);animation:fi .3s}
+@keyframes fi{from{opacity:0}}
+.sheet{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(720px,96vw);max-height:70vh;overflow:auto;z-index:40;padding:16px;border-radius:18px;background:linear-gradient(rgba(28,36,78,.98),rgba(12,16,38,.98));border:1px solid rgba(226,191,114,.5);box-shadow:0 -10px 50px rgba(0,0,0,.65);animation:up .35s ease-out}
+@keyframes up{from{transform:translate(-50%,40px);opacity:0}}
+.autobar{height:3px;background:var(--teal);border-radius:3px;margin:-6px 0 8px;animation:shrink linear forwards}@keyframes shrink{from{width:100%}to{width:0}}
+.rh{font-size:1.3rem;font-weight:700}.rh.good{color:var(--green)}.rh.bad{color:var(--red)}.rh small{font-size:.8rem;color:var(--mut);font-weight:400;margin-left:6px}
+.rm{display:flex;gap:14px;margin:10px 0;align-items:flex-start}.rm .card{--cw:108px;--ch:156px}.ri{flex:1;min-width:0}
+.ry{font-family:Cinzel,Prompt,serif;font-size:1.7rem;font-weight:800;color:#ffe08a;animation:pop .8s;text-shadow:0 0 18px rgba(255,224,138,.4)}
+@keyframes pop{0%{transform:scale(.3);opacity:0;filter:blur(6px)}60%{transform:scale(1.15)}100%{transform:none}}
+.badge{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:20px;border:1px solid rgba(255,255,255,.2);margin:4px 4px 4px 0}
+.c-e{border-color:var(--green);color:var(--green)}.c-a{border-color:#ffcf6b;color:#ffcf6b}.c-d{border-color:#ff9a6b;color:#ff9a6b}
+.box{margin-top:8px;font-size:.88rem;line-height:1.6;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px}
+.box.ai{border-color:rgba(154,166,255,.5);color:#cdd3ff}.box.lr{border-color:rgba(95,224,208,.45)}.box ul{margin-left:18px}
+.banner{position:fixed;left:50%;top:42%;z-index:90;pointer-events:none;font-family:Cinzel,Prompt,serif;font-size:clamp(1.6rem,6vw,2.6rem);font-weight:800;color:#fff4cf;text-shadow:0 0 24px var(--teal),0 0 40px rgba(226,191,114,.8);white-space:nowrap;animation:ban 1.6s ease-out forwards}
+@keyframes ban{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}20%{transform:translate(-50%,-50%) scale(1.1);opacity:1}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(3,5,14,.75);display:flex;align-items:center;justify-content:center;padding:14px}
+.modal>.panel{width:min(680px,100%);max-height:90vh;overflow:auto}
+.busy{position:fixed;inset:0;z-index:70;background:rgba(3,5,14,.82);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center;padding:20px}
+.spin{width:54px;height:54px;border-radius:50%;border:4px solid rgba(226,191,114,.2);border-top-color:var(--gold);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:7px 5px;border-bottom:1px solid rgba(255,255,255,.08);text-align:center}th{color:var(--gold)}td:first-child,th:first-child{text-align:left}
+.t{font-size:.82rem;padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.08)}.t.f{color:var(--red)}
+.vic{text-align:center}.tro{font-size:4.5rem;animation:fl 3s ease-in-out infinite}.vic h1{font-family:Cinzel,Prompt,serif;color:var(--gold);font-size:clamp(1.5rem,5vw,2.3rem)}
+.ftl{display:flex;gap:6px;overflow-x:auto;padding:10px 4px;--cw:92px;--ch:132px}
+.conf{position:fixed;top:-20px;width:9px;height:14px;z-index:80;animation:fall linear forwards;pointer-events:none}@keyframes fall{to{transform:translateY(112vh) rotate(800deg)}}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(520px,92vw)}
+#toast div{background:#18204a;border:1px solid var(--gold);padding:9px 16px;border-radius:12px;font-size:.9rem;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}#toast .bad{border-color:var(--red);color:#ffd0d0}
+@media(max-width:640px){:root{--cw:96px;--ch:138px}.brand span,.gi{display:none}.board.dense{--cw:86px;--ch:124px}.panel{padding:14px}.rm .card{--cw:90px;--ch:130px}.ry{font-size:1.35rem}.ib{width:34px;height:34px;font-size:15px}.tools{gap:3px}.nb{max-width:90vw;order:-1;flex-basis:100%;text-align:center}}
+@media(max-height:560px) and (orientation:landscape){:root{--cw:80px;--ch:114px}.board.dense{--cw:74px;--ch:106px}.pc .st,.hl2,.pips{display:none}.hand{padding:10px 10px 6px;min-height:calc(var(--ch) + 16px)}.tl{padding:22px 14px 8px}.act{min-height:40px;padding:4px}.sheet{max-height:86vh}.rm .card{--cw:80px;--ch:114px}}
+</style>
+</head>
+<body>
+<div id="bg"><i></i><i></i><i></i></div><div id="app"></div><div id="toast"></div>
+<script>
+"use strict";
+/* ================= 1) UTILITIES ================= */
+const $=s=>document.querySelector(s);
+function h(t,a,...k){const e=document.createElement(t);if(a)for(const n in a){const v=a[n];if(v==null||v===false)continue;if(n==='class')e.className=v;else if(n==='style')e.style.cssText=v;else if(n.slice(0,2)==='on')e.addEventListener(n.slice(2),v);else e.setAttribute(n,v===true?'':String(v))}for(const x of k.flat(9)){if(x==null||x===false)continue;e.append(x instanceof Node?x:document.createTextNode(String(x)))}return e}
+function svgEl(s){const d=document.createElement('div');d.className='svgw';d.innerHTML=s;return d}/* constant generated markup only, never user data */
+const clone=o=>JSON.parse(JSON.stringify(o)),rnd=n=>Math.floor(Math.random()*n),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+function toast(m,c){const t=$('#toast');if(!t)return;const d=h('div',{class:c||''},m);t.append(d);setTimeout(()=>d.remove(),3800)}
+function busy(m){const b=h('div',{class:'busy'},h('div',{class:'spin'}),h('div',null,m));document.body.append(b);return()=>b.remove()}
+function modal(...k){closeM();const m=h('div',{class:'modal'},h('div',{class:'panel'},...k));m.addEventListener('click',e=>{if(e.target===m)m.remove()});document.body.append(m);return m}
+function closeM(){document.querySelectorAll('.modal').forEach(m=>m.remove())}
+function confirmM(t,msg,fn){modal(h('h3',null,t),h('p',{class:'mut'},msg),h('div',{class:'cta',style:'margin-top:14px'},h('button',{class:'btn',onclick:closeM},'ยกเลิก'),h('button',{class:'btn gold',onclick:()=>{closeM();fn()}},'ยืนยัน')))}
+const CODEA='ABCDEFGHJKMNPQRSTUVWXYZ23456789',genCode=()=>Array.from({length:5},()=>CODEA[rnd(CODEA.length)]).join('');
+function copyTxt(t){const ok=()=>toast('คัดลอกแล้ว ✓');const fb=()=>{const a=h('textarea',{style:'position:fixed;opacity:0'});a.value=t;document.body.append(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast('คัดลอกไม่สำเร็จ กรุณาคัดลอกเอง: '+t,'bad')}a.remove()};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,fb);else fb()}
+const isFile=()=>!/^https?:$/.test(location.protocol),invite=c=>location.href.split('#')[0]+'#room='+c;
+let MYCID=store.get('cq_cid',null);if(!MYCID){MYCID='c'+Math.random().toString(36).slice(2,12);store.set('cq_cid',MYCID)}
+
+/* ================= 2) EVENT DATABASE =================
+ cat|year|conf|emoji|Thai|English|Thai explanation|source
+ year<0 = BCE (no year zero). conf: e exact, a approximate (representative year), d traditional/disputed */
+const CATS={anc:{n:'อารยธรรมโบราณ',i:'🏛️',c1:'#8a5a24',c2:'#2b1708'},inv:{n:'สิ่งประดิษฐ์และเทคโนโลยี',i:'⚙️',c1:'#3d6f8f',c2:'#0d1f33'},sci:{n:'วิทยาศาสตร์และการค้นพบ',i:'🔬',c1:'#2f8f86',c2:'#0a2626'},wld:{n:'ประวัติศาสตร์โลก',i:'🌍',c1:'#8f3d3d',c2:'#2a0d10'},art:{n:'ศิลปะและสถาปัตยกรรม',i:'🎨',c1:'#8f3d78',c2:'#2a0d24'},lit:{n:'วรรณกรรมและวัฒนธรรม',i:'📜',c1:'#6b5aa8',c2:'#1a1238'},exp:{n:'การสำรวจและภูมิศาสตร์',i:'🧭',c1:'#2f7a4f',c2:'#0a2416'},med:{n:'การแพทย์และสาธารณสุข',i:'⚕️',c1:'#3f8fb5',c2:'#0b2233'},trn:{n:'การคมนาคม',i:'🚂',c1:'#a0702a',c2:'#2e1c06'},mod:{n:'ประวัติศาสตร์สมัยใหม่',i:'🏙️',c1:'#5a6478',c2:'#141822'},spc:{n:'การสำรวจอวกาศ',i:'🚀',c1:'#3a3f9e',c2:'#05061c'},th:{n:'ประวัติศาสตร์ไทยและอาเซียน',i:'🐘',c1:'#b08a2a',c2:'#3a1a08'}};
+const CATKEYS=Object.keys(CATS);
+const SRC={B:'Encyclopaedia Britannica',U:'UNESCO World Heritage Centre',N:'NASA',P:'NobelPrize.org',H:'องค์การอนามัยโลก (WHO)',F:'กรมศิลปากร',E:'องค์การอวกาศยุโรป (ESA)',A:'สำนักเลขาธิการอาเซียน',C:'CERN',S:'Smithsonian Institution',I:'ISRO',M:'British Museum'};
+const RAW=`anc|-3200|a|✍️|ชาวสุเมเรียนเริ่มใช้อักษรรูปลิ่ม|Sumerian cuneiform emerges|ระบบเขียนยุคแรกของโลก เริ่มจากการจดบัญชีบนแผ่นดินเหนียว|B
+anc|-3100|a|👑|รวมอียิปต์บนและล่าง|Unification of Upper and Lower Egypt|เปิดยุคราชวงศ์ของอียิปต์ที่ยืนยาวกว่า 3,000 ปี|B
+anc|-2560|a|🔺|มหาพีระมิดแห่งกีซาสร้างเสร็จ|Great Pyramid of Giza completed|สุสานฟาโรห์คูฟู สิ่งก่อสร้างสูงที่สุดในโลกเกือบ 4,000 ปี|B
+anc|-2500|a|🧱|นครโมเฮนโจ-ดาโรรุ่งเรือง|Mohenjo-daro flourishes|เมืองลุ่มน้ำสินธุที่มีผังตารางและระบบระบายน้ำล้ำยุค|U
+anc|-2334|a|⚔️|ซาร์กอนสถาปนาจักรวรรดิอัคคาด|Sargon founds the Akkadian Empire|หนึ่งในจักรวรรดิหลายชนชาติแห่งแรกของโลก ครอบคลุมเมโสโปเตเมีย|B
+anc|-1754|a|⚖️|ประมวลกฎหมายฮัมมูราบี|Code of Hammurabi|กฎหมาย 282 มาตราบนแท่งหิน หนึ่งในประมวลกฎหมายเก่าแก่ที่สุด|B
+anc|-1600|a|🐉|ราชวงศ์ซางเริ่มปกครองจีน|Shang dynasty begins|ราชวงศ์จีนยุคแรกที่มีอักษรจารึกบนกระดูกเสี่ยงทาย|B
+anc|-1323|a|🏺|ฟาโรห์ตุตันคาเมนสิ้นพระชนม์|Death of Tutankhamun|ฟาโรห์หนุ่มสิ้นพระชนม์เมื่อราว 18–19 พรรษา|B
+anc|-776|d|🏅|โอลิมปิกโบราณครั้งแรกตามบันทึก|First recorded ancient Olympic Games|ปีตามธรรมเนียมที่กรีกใช้เริ่มนับศักราชโอลิมปิก|B
+anc|-753|d|🐺|ก่อตั้งกรุงโรมตามตำนาน|Legendary founding of Rome|ตามตำนานโรมุลุสสร้างกรุงโรม ชาวโรมันใช้เป็นปีเริ่มศักราช|B
+anc|-539|e|🦁|ไซรัสมหาราชพิชิตบาบิโลน|Cyrus the Great conquers Babylon|เปอร์เซียกลายเป็นจักรวรรดิใหญ่ที่สุดในเวลานั้น|B
+anc|-490|e|🏃|ยุทธการมาราธอน|Battle of Marathon|ชาวเอเธนส์ชนะกองทัพเปอร์เซีย ที่มาของตำนานการวิ่งมาราธอน|B
+anc|-323|e|🐎|อเล็กซานเดอร์มหาราชสิ้นพระชนม์|Death of Alexander the Great|จักรวรรดิจากกรีซถึงอินเดียแตกเป็นหลายอาณาจักร|B
+anc|-268|a|☸️|พระเจ้าอโศกมหาราชขึ้นครองราชย์|Ashoka begins his reign|ทรงอุปถัมภ์พุทธศาสนาและส่งสมณทูตไปทั่วเอเชีย|B
+anc|-221|e|🏯|จิ๋นซีฮ่องเต้รวมแผ่นดินจีน|Qin unifies China|รวมมาตรฐานตัวอักษร เงินตรา และมาตราชั่งวัด|B
+anc|-146|e|🔥|โรมทำลายเมืองคาร์เธจ|Rome destroys Carthage|ปิดฉากสงครามพิวนิก โรมเป็นมหาอำนาจแห่งเมดิเตอร์เรเนียน|B
+anc|-44|e|🗡️|จูเลียส ซีซาร์ถูกลอบสังหาร|Assassination of Julius Caesar|นำไปสู่การสิ้นสุดสาธารณรัฐโรมัน|B
+anc|-27|e|🦅|ออกัสตัสเป็นจักรพรรดิองค์แรกของโรม|Augustus becomes first Roman emperor|เริ่มยุคจักรวรรดิโรมันและสันติภาพโรมัน|B
+anc|79|e|🌋|ภูเขาไฟวิสุเวียสฝังเมืองปอมเปอี|Vesuvius buries Pompeii|เถ้าถ่านรักษาสภาพเมืองโรมันไว้จนเป็นแหล่งโบราณคดีสำคัญ|U
+anc|320|a|🕉️|จักรวรรดิคุปตะเริ่มต้น|Gupta Empire begins|ยุคทองของอินเดียด้านคณิตศาสตร์ ดาราศาสตร์ และวรรณกรรม|B
+anc|330|e|🏛️|สถาปนากรุงคอนสแตนติโนเปิล|Constantinople dedicated|เมืองหลวงใหม่ของโรมัน ต่อมาเป็นศูนย์กลางไบแซนไทน์|B
+anc|476|e|🏚️|จักรวรรดิโรมันตะวันตกล่มสลาย|Fall of the Western Roman Empire|มักใช้เป็นจุดเริ่มต้นยุคกลางของยุโรป|B
+inv|-3500|a|🛞|วงล้อถือกำเนิดในเมโสโปเตเมีย|Wheel invented in Mesopotamia|เริ่มจากแป้นหมุนปั้นภาชนะ ก่อนใช้กับเกวียน|B
+inv|105|a|📄|ไช่หลุนพัฒนาการผลิตกระดาษ|Cai Lun improves papermaking|ทำกระดาษจากเปลือกไม้และเศษผ้าในสมัยราชวงศ์ฮั่น|B
+inv|132|e|🐸|จางเหิงสร้างเครื่องตรวจแผ่นดินไหว|Zhang Heng's seismoscope|โถมังกรคาบลูกบอลบอกทิศทางแผ่นดินไหว|B
+inv|1044|e|🧨|ตำราจีนบันทึกสูตรดินปืนครั้งแรก|First written gunpowder formula|บันทึกในตำราการทหาร "อู่จิงจงเย่า" สมัยซ่ง|B
+inv|1440|a|🖨️|กูเทนแบร์กพัฒนาแท่นพิมพ์|Gutenberg's printing press|หนังสือราคาถูกลง ความรู้แพร่กระจายทั่วยุโรป|B
+inv|1608|e|🔭|ยื่นขอสิทธิบัตรกล้องโทรทรรศน์|Lipperhey's telescope patent application|คำขอสิทธิบัตรกล้องส่องทางไกลฉบับแรกที่มีบันทึก|B
+inv|1656|e|🕰️|ไฮเกนส์สร้างนาฬิกาลูกตุ้ม|Huygens builds the pendulum clock|นาฬิกาแม่นยำขึ้นมาก จากคลาดเคลื่อนหลายนาทีเหลือไม่กี่วินาทีต่อวัน|B
+inv|1769|e|⚙️|เจมส์ วัตต์จดสิทธิบัตรเครื่องจักรไอน้ำ|James Watt's steam engine patent|ประหยัดเชื้อเพลิง ขับเคลื่อนการปฏิวัติอุตสาหกรรม|B
+inv|1800|e|🔋|วอลตาประดิษฐ์แบตเตอรี่|Volta's electric pile|แหล่งกระแสไฟฟ้าต่อเนื่องแห่งแรกของโลก|B
+inv|1826|a|📷|ภาพถ่ายถาวรภาพแรกที่ยังหลงเหลือ|Earliest surviving photograph|นีเอปส์ถ่ายวิวจากหน้าต่าง เปิดรับแสงหลายชั่วโมง|B
+inv|1844|e|📡|ข้อความโทรเลขมอร์สระหว่างเมือง|Morse's Washington–Baltimore telegraph|ข้อความ "What hath God wrought" ส่งข้ามระยะกว่า 60 กม.|B
+inv|1867|e|💥|โนเบลจดสิทธิบัตรไดนาไมต์|Nobel patents dynamite|วัตถุระเบิดที่ปลอดภัยกว่าไนโตรกลีเซอรีน ใช้ในเหมืองและงานก่อสร้าง|P
+inv|1876|e|☎️|เบลล์จดสิทธิบัตรโทรศัพท์|Bell patents the telephone|ส่งเสียงพูดผ่านสายไฟได้เป็นครั้งแรก|B
+inv|1879|e|💡|เอดิสันสาธิตหลอดไฟที่ใช้ได้จริง|Edison's practical incandescent lamp|หลอดไส้คาร์บอนที่สว่างนานพอใช้ในบ้าน|B
+inv|1901|e|📻|มาร์โคนีส่งวิทยุข้ามแอตแลนติก|Marconi's transatlantic radio signal|สัญญาณรหัสมอร์สข้ามจากอังกฤษถึงนิวฟันด์แลนด์|B
+inv|1926|e|📺|แบร์ดสาธิตโทรทัศน์|Baird demonstrates television|สาธิตภาพเคลื่อนไหวทางโทรทัศน์ต่อผู้ชมในลอนดอน|B
+inv|1946|e|🖥️|คอมพิวเตอร์ ENIAC เปิดตัว|ENIAC unveiled|คอมพิวเตอร์อิเล็กทรอนิกส์อเนกประสงค์ยุคแรก ใช้หลอดสุญญากาศนับหมื่นหลอด|B
+inv|1947|e|🔌|ประดิษฐ์ทรานซิสเตอร์|Transistor invented at Bell Labs|หัวใจของอุปกรณ์อิเล็กทรอนิกส์ยุคใหม่|P
+inv|1958|e|🔲|วงจรรวม (IC) ตัวแรก|First integrated circuit|แจ็ก คิลบีสร้างวงจรบนชิ้นวัสดุเดียว ปูทางสู่ชิปคอมพิวเตอร์|P
+inv|1969|e|🌐|อาร์พาเน็ตส่งข้อความแรก|First ARPANET message|เครือข่ายต้นแบบของอินเทอร์เน็ต|B
+inv|1973|e|📱|การโทรด้วยโทรศัพท์มือถือครั้งแรก|First handheld mobile phone call|มาร์ติน คูเปอร์โทรจากถนนในนิวยอร์ก|B
+inv|1989|e|🕸️|เบอร์เนิร์ส-ลีเสนอเวิลด์ไวด์เว็บ|Berners-Lee proposes the World Wide Web|ระบบเชื่อมเอกสารด้วยไฮเปอร์ลิงก์ที่เซิร์น|C
+inv|1998|e|🔎|ก่อตั้งบริษัทกูเกิล|Google founded|เครื่องมือค้นหาที่เปลี่ยนวิธีที่โลกค้นหาข้อมูล|B
+inv|2007|e|📲|ไอโฟนรุ่นแรกวางจำหน่าย|First iPhone released|ทำให้อินเทอร์เน็ตบนมือถือเป็นเรื่องปกติ|B
+inv|2022|e|🤖|ChatGPT เปิดให้สาธารณะใช้|ChatGPT released to the public|ทำให้ AI สร้างข้อความเป็นที่รู้จักทั่วโลก|B
+sci|-240|a|🌐|เอราทอสเทนีสวัดเส้นรอบวงโลก|Eratosthenes measures the Earth|ใช้เงาดวงอาทิตย์ในสองเมืองคำนวณขนาดโลก|B
+sci|499|e|🔢|อารยภฏแต่งตำราอารยภฏียะ|Aryabhata writes the Aryabhatiya|เสนอการหมุนของโลกและค่าพายที่แม่นยำ|B
+sci|628|e|0️⃣|พรหมคุปต์วางกฎการคำนวณด้วยศูนย์|Brahmagupta's rules for zero|อธิบายศูนย์ในฐานะตัวเลขที่ใช้คำนวณได้|B
+sci|820|a|➗|อัล-คอวาริซมีเขียนตำราพีชคณิต|Al-Khwarizmi's algebra treatise|ชื่อของเขาเป็นที่มาของคำว่า "อัลกอริทึม"|B
+sci|1021|a|👁️|อิบน์ อัล-ไฮษัมเขียนตำราทัศนศาสตร์|Ibn al-Haytham's Book of Optics|อธิบายการมองเห็นจากแสงสะท้อนเข้าตา|B
+sci|1543|e|☀️|โคเปอร์นิคัสเสนอดวงอาทิตย์เป็นศูนย์กลาง|Copernicus publishes heliocentrism|ท้าทายความเชื่อว่าโลกเป็นศูนย์กลางจักรวาล|B
+sci|1610|e|🪐|กาลิเลโอพบดวงจันทร์ของดาวพฤหัสบดี|Galileo discovers Jupiter's moons|หลักฐานว่าไม่ใช่ทุกสิ่งโคจรรอบโลก|B
+sci|1687|e|🍎|นิวตันตีพิมพ์ปรินซิเปีย|Newton's Principia|วางกฎการเคลื่อนที่และแรงโน้มถ่วงสากล|B
+sci|1735|e|🌿|ลินเนียสจัดระบบจำแนกสิ่งมีชีวิต|Linnaeus' Systema Naturae|ระบบจัดหมวดหมู่สิ่งมีชีวิตที่นักชีววิทยายังใช้ถึงปัจจุบัน|B
+sci|1781|e|🔵|เฮอร์เชลค้นพบดาวยูเรนัส|Herschel discovers Uranus|ดาวเคราะห์ดวงแรกที่ค้นพบด้วยกล้องโทรทรรศน์|B
+sci|1831|e|🧲|ฟาราเดย์ค้นพบการเหนี่ยวนำแม่เหล็กไฟฟ้า|Faraday's electromagnetic induction|หลักการของเครื่องกำเนิดไฟฟ้า|B
+sci|1846|e|🔷|ค้นพบดาวเนปจูน|Discovery of Neptune|ถูกทำนายตำแหน่งด้วยคณิตศาสตร์ก่อนส่องพบจริง|N
+sci|1859|e|🐢|ดาร์วินตีพิมพ์ "กำเนิดสปีชีส์"|Darwin's On the Origin of Species|ทฤษฎีวิวัฒนาการโดยการคัดเลือกโดยธรรมชาติ|B
+sci|1865|e|🫛|เมนเดลเสนอผลการทดลองถั่วลันเตา|Mendel presents his pea experiments|รากฐานของพันธุศาสตร์|B
+sci|1869|e|⚗️|เมนเดเลเยฟเสนอตารางธาตุ|Mendeleev's periodic table|ทำนายธาตุที่ยังไม่ถูกค้นพบได้ถูกต้อง|B
+sci|1895|e|☢️|เรินต์เกนค้นพบรังสีเอกซ์|Röntgen discovers X-rays|เปลี่ยนการวินิจฉัยทางการแพทย์|P
+sci|1898|e|✨|ครอบครัวกูรีค้นพบเรเดียม|The Curies discover radium|มารี กูรีได้รางวัลโนเบลสองสาขา|P
+sci|1905|e|💫|ไอน์สไตน์เสนอสัมพัทธภาพพิเศษ|Einstein's special relativity|ที่มาของสมการ E=mc²|B
+sci|1912|e|🗺️|เวเกเนอร์เสนอทฤษฎีทวีปเลื่อน|Wegener proposes continental drift|ทวีปเคยเชื่อมเป็นผืนเดียว ต่อมาพัฒนาเป็นธรณีแปรสัณฐาน|B
+sci|1929|e|🌌|ฮับเบิลพบว่าเอกภพขยายตัว|Hubble shows the universe is expanding|นำไปสู่แนวคิดบิกแบง|N
+sci|1938|e|⚛️|ค้นพบนิวเคลียร์ฟิชชัน|Discovery of nuclear fission|ฮาห์นและชตราสมันน์พบการแตกตัวของยูเรเนียม|P
+sci|1953|e|🧬|ค้นพบโครงสร้างเกลียวคู่ดีเอ็นเอ|DNA double helix described|อาศัยภาพรังสีเอกซ์ของโรซาลินด์ แฟรงคลิน|P
+sci|1974|e|🦴|ค้นพบฟอสซิล "ลูซี"|Discovery of the fossil Lucy|โครงกระดูกบรรพบุรุษมนุษย์อายุราว 3.2 ล้านปีในเอธิโอเปีย|S
+sci|1996|e|🐑|แกะดอลลี่ถือกำเนิด|Dolly the sheep is born|สัตว์เลี้ยงลูกด้วยนมตัวแรกที่โคลนจากเซลล์ตัวเต็มวัย|B
+sci|2003|e|🧪|โครงการจีโนมมนุษย์เสร็จสมบูรณ์|Human Genome Project completed|อ่านลำดับพันธุกรรมมนุษย์ได้เกือบทั้งหมด|B
+sci|2012|e|🔬|ยืนยันการค้นพบฮิกส์โบซอน|Higgs boson discovered|ค้นพบที่เครื่องเร่งอนุภาค LHC|C
+sci|2015|e|〰️|ตรวจพบคลื่นความโน้มถ่วงครั้งแรก|First detection of gravitational waves|หลุมดำสองหลุมชนกัน ยืนยันคำทำนายของไอน์สไตน์|P
+wld|618|e|🏮|ราชวงศ์ถังก่อตั้ง|Tang dynasty founded|ยุคทองของจีนด้านกวีนิพนธ์และเส้นทางสายไหม|B
+wld|622|e|🌙|ฮิจเราะห์ การอพยพสู่เมดินา|The Hijra to Medina|จุดเริ่มต้นของปฏิทินอิสลาม|B
+wld|762|e|🕌|ก่อตั้งนครแบกแดด|Baghdad founded|ศูนย์กลางวิทยาการของโลกอิสลาม|B
+wld|800|e|👑|ชาร์เลอมาญราชาภิเษกเป็นจักรพรรดิ|Charlemagne crowned emperor|สวมมงกุฎในวันคริสต์มาสที่กรุงโรม|B
+wld|1066|e|🛡️|ยุทธการเฮสติงส์|Battle of Hastings|ชาวนอร์มันพิชิตอังกฤษ|B
+wld|1206|e|🏹|เจงกิสข่านได้รับสถาปนาเป็นข่าน|Genghis Khan proclaimed|เริ่มต้นจักรวรรดิทางบกที่ใหญ่ที่สุดในประวัติศาสตร์|B
+wld|1215|e|📃|แมกนาคาร์ตา|Magna Carta sealed|กฎบัตรจำกัดอำนาจกษัตริย์อังกฤษ|B
+wld|1299|a|🌙|จักรวรรดิออตโตมันก่อตั้ง|Ottoman state founded|ก่อตั้งโดยออสมันที่ 1 คงอยู่กว่า 600 ปี|B
+wld|1324|e|💰|มันซา มูซาแสวงบุญสู่มักกะฮ์|Mansa Musa's pilgrimage to Mecca|โลกรู้จักความมั่งคั่งของจักรวรรดิมาลี|B
+wld|1325|a|🦅|ก่อตั้งนครเตนอชทิตลัน|Tenochtitlan founded|นครแอซเท็ก ที่ตั้งของเม็กซิโกซิตีในปัจจุบัน|B
+wld|1368|e|🏯|ราชวงศ์หมิงก่อตั้ง|Ming dynasty founded|ขับไล่ราชวงศ์หยวนของมองโกล|B
+wld|1438|a|⛰️|ปาชากูตีขยายจักรวรรดิอินคา|Pachacuti expands the Inca Empire|อินคาเติบโตเป็นจักรวรรดิใหญ่ที่สุดของอเมริกายุคก่อนโคลัมบัส|B
+wld|1453|e|⚔️|กรุงคอนสแตนติโนเปิลแตก|Fall of Constantinople|ปิดฉากจักรวรรดิไบแซนไทน์|B
+wld|1517|e|📌|ลูเทอร์เผยแพร่ข้อเสนอ 95 ข้อ|Luther's Ninety-five Theses|จุดเริ่มต้นการปฏิรูปศาสนาในยุโรป|B
+wld|1526|e|🐘|จักรวรรดิโมกุลก่อตั้ง|Mughal Empire founded|บาบูร์ชนะยุทธการปานีปัตครั้งที่หนึ่ง|B
+wld|1603|e|🗾|รัฐบาลโชกุนโทกูงาวะเริ่มต้น|Tokugawa shogunate begins|ญี่ปุ่นเข้าสู่ยุคเอโดะที่สงบสุขกว่า 250 ปี|B
+wld|1648|e|🕊️|สนธิสัญญาสันติภาพเวสต์ฟาเลีย|Peace of Westphalia|ยุติสงครามสามสิบปี วางรากฐานแนวคิดรัฐอธิปไตย|B
+wld|1776|e|🗽|คำประกาศอิสรภาพสหรัฐอเมริกา|U.S. Declaration of Independence|อาณานิคม 13 แห่งแยกตัวจากบริเตน|B
+wld|1789|e|🇫🇷|การปฏิวัติฝรั่งเศส|French Revolution begins|การทลายคุกบาสตีย์ สัญลักษณ์การล้มระบอบเก่า|B
+wld|1804|e|⛓️|เฮติประกาศเอกราช|Haiti declares independence|สาธารณรัฐแรกจากการลุกฮือของผู้ถูกกดขี่เป็นทาส|B
+wld|1815|e|🎖️|ยุทธการวอเตอร์ลู|Battle of Waterloo|ความพ่ายแพ้ครั้งสุดท้ายของนโปเลียน|B
+wld|1868|e|🌸|การปฏิรูปเมจิ|Meiji Restoration|ญี่ปุ่นปรับประเทศให้ทันสมัยอย่างรวดเร็ว|B
+wld|1911|e|🐲|การปฏิวัติซินไฮ่|Xinhai Revolution|ยุติระบอบจักรพรรดิกว่า 2,000 ปีของจีน|B
+art|-15000|a|🐂|ภาพเขียนในถ้ำลาสโก|Lascaux cave paintings|ภาพสัตว์หลากสียุคหินในฝรั่งเศส|U
+art|-9500|a|🗿|วิหารหินเกอเบคลีเทเป|Göbekli Tepe|เสาหินสลักในตุรกี สร้างก่อนยุคเกษตรกรรม|U
+art|-3000|a|🪨|สโตนเฮนจ์ระยะแรก|First stage of Stonehenge|เริ่มจากคูดินวงกลมก่อนเป็นวงหินยักษ์|U
+art|-432|e|🏛️|วิหารพาร์เธนอนสร้างเสร็จ|Parthenon completed|ต้นแบบสถาปัตยกรรมคลาสสิกบนอะโครโพลิส|B
+art|-210|a|💂|กองทัพทหารดินเผา|Terracotta Army|รูปปั้นทหารนับพันในสุสานจิ๋นซีฮ่องเต้|U
+art|80|e|🏟️|โคลอสเซียมเปิดใช้|Colosseum inaugurated|อัฒจันทร์โรมันจุผู้ชมราว 50,000 คน|B
+art|537|e|🕌|ฮาเจียโซเฟียสร้างเสร็จ|Hagia Sophia completed|โดมมหึมา สุดยอดสถาปัตยกรรมไบแซนไทน์|U
+art|1163|e|⛪|เริ่มสร้างน็อทร์-ดามแห่งปารีส|Notre-Dame de Paris begun|มหาวิหารกอทิกอันโด่งดัง|U
+art|1420|e|🏯|พระราชวังต้องห้ามสร้างเสร็จ|Forbidden City completed|พระราชวังหลวงของจักรพรรดิจีนในปักกิ่ง|U
+art|1503|a|🖼️|ดาวินชีเริ่มวาดโมนาลิซา|Leonardo begins the Mona Lisa|ภาพเหมือนที่โด่งดังที่สุดในโลก|B
+art|1512|e|🎨|เพดานโบสถ์ซิสทีนวาดเสร็จ|Sistine Chapel ceiling completed|ผลงานไมเคิลแองเจโล รวมภาพ "การสร้างอาดัม"|B
+art|1653|a|🕌|ทัชมาฮาลสร้างเสร็จ|Taj Mahal complex completed|สุสานหินอ่อนที่ชาห์ชะฮันสร้างให้พระมเหสี|U
+art|1665|a|💎|ภาพ "สาวใส่ต่างหูมุก"|Girl with a Pearl Earring|ผลงานของเฟอร์เมร์ จิตรกรยุคทองของเนเธอร์แลนด์|B
+art|1831|a|🌊|ภาพพิมพ์ "คลื่นยักษ์นอกฝั่งคานางาวะ"|The Great Wave off Kanagawa|ภาพพิมพ์แกะไม้ของโฮกูไซ|B
+art|1886|e|🗽|อุทิศเทพีเสรีภาพ|Statue of Liberty dedicated|ของขวัญจากฝรั่งเศสถึงสหรัฐอเมริกา|U
+art|1889|e|🗼|หอไอเฟลเปิดใช้|Eiffel Tower opened|สร้างเพื่องานมหกรรมโลกที่ปารีส|B
+art|1889|e|🌌|ฟาน ก็อกฮ์วาด "ราตรีประดับดาว"|Van Gogh paints The Starry Night|วาดจากหน้าต่างสถานพักฟื้นที่แซ็ง-เรมี|B
+art|1907|e|🕌|มัสยิดใหญ่แห่งเจนเนสร้างใหม่|Great Mosque of Djenné rebuilt|อาคารดินที่ใหญ่ที่สุดในโลก ประเทศมาลี|U
+art|1931|e|🏢|ตึกเอ็มไพร์สเตตสร้างเสร็จ|Empire State Building completed|ตึกที่สูงที่สุดในโลกนานเกือบ 40 ปี|B
+art|1937|e|🐴|ปิกัสโซวาด "เกร์นิกา"|Picasso paints Guernica|ภาพประท้วงความโหดร้ายของสงคราม|B
+art|1973|e|🎭|โรงอุปรากรซิดนีย์เปิด|Sydney Opera House opened|หลังคารูปใบเรือ สัญลักษณ์ของออสเตรเลีย|U
+art|2010|e|🏙️|บุรจญ์เคาะลีฟะฮ์เปิดใช้|Burj Khalifa opened|อาคารที่สูงที่สุดในโลก สูงกว่า 828 เมตรในดูไบ|B
+lit|-2100|a|📜|มหากาพย์กิลกาเมชฉบับแรกเริ่ม|Earliest Epic of Gilgamesh poems|กษัตริย์ผู้แสวงหาความเป็นอมตะ|B
+lit|-750|d|⛵|มหากาพย์อีเลียดของโฮเมอร์|Homer's Iliad|เรื่องสงครามกรุงทรอย รากฐานวรรณกรรมตะวันตก|B
+lit|-479|e|🎎|ขงจื๊อถึงแก่กรรม|Death of Confucius|คำสอนวางรากฐานจริยธรรมในเอเชียตะวันออก|B
+lit|868|e|📖|พิมพ์วัชรปรัชญาปารมิตาสูตร|The Diamond Sutra is printed|หนังสือพิมพ์แม่พิมพ์ไม้ที่เก่าที่สุดที่ระบุวันที่|M
+lit|1010|a|🌸|นิทานเก็นจิ|The Tale of Genji|ผลงานมูราซากิ ชิกิบุ ยกย่องเป็นนวนิยายเล่มแรก|B
+lit|1010|e|🦁|ชาห์นาเมห์เสร็จสมบูรณ์|Ferdowsi completes the Shahnameh|มหากาพย์ราชาแห่งเปอร์เซีย|B
+lit|1320|a|🔥|ดันเตแต่ง "ไตรภาคเทพนิยาย" เสร็จ|Dante completes the Divine Comedy|วางรากฐานภาษาอิตาลี|B
+lit|1353|a|🏰|บอกกัชโชแต่ง "เดคาเมรอน"|Boccaccio's Decameron|นิทาน 100 เรื่องที่เล่าระหว่างหลบหนีกาฬโรค|B
+lit|1592|a|🐒|ไซอิ๋วตีพิมพ์|Journey to the West published|หนึ่งในสี่วรรณกรรมเอกของจีน|B
+lit|1605|e|🛡️|ดอนกิโฮเต้ภาคแรกตีพิมพ์|Don Quixote, Part One|มักยกเป็นนวนิยายสมัยใหม่เล่มแรก|B
+lit|1623|e|🎭|เฟิสต์โฟลิโอของเชกสเปียร์|Shakespeare's First Folio|รวมบทละคร 36 เรื่อง|B
+lit|1704|e|🧞|อาหรับราตรีฉบับแปลยุโรปครั้งแรก|Galland's Arabian Nights translation|ฉบับภาษาฝรั่งเศสทำให้นิทานแพร่หลายทั่วยุโรป|B
+lit|1813|e|💌|"ทิฐิและอคติ" ตีพิมพ์|Pride and Prejudice published|นวนิยายของเจน ออสเตน|B
+lit|1824|e|🎼|ซิมโฟนีหมายเลข 9 ของเบโทเฟน|Beethoven's Ninth Symphony premieres|ท่อน "Ode to Joy" เพลงแห่งยุโรป|B
+lit|1865|e|🐇|"อลิซในแดนมหัศจรรย์" ตีพิมพ์|Alice's Adventures in Wonderland|ผลงานของลูอิส แคร์รอล|B
+lit|1895|e|🎞️|พี่น้องลูมิแยร์ฉายภาพยนตร์สาธารณะ|Lumière brothers' public film screening|การฉายภาพยนตร์แบบเก็บค่าเข้าชมยุคแรกที่ปารีส|B
+lit|1896|e|🏟️|โอลิมปิกสมัยใหม่ครั้งแรก|First modern Olympic Games|จัดที่กรุงเอเธนส์|B
+lit|1901|e|🏅|มอบรางวัลโนเบลครั้งแรก|First Nobel Prizes awarded|ตามพินัยกรรมอัลเฟรด โนเบล|P
+lit|1922|e|📘|นวนิยาย "ยูลิสซีส" ตีพิมพ์|James Joyce's Ulysses published|นวนิยายแนวทดลองที่บรรยายหนึ่งวันในดับลิน|B
+lit|1927|e|🎬|เดอะแจ๊ซซิงเกอร์ ภาพยนตร์เสียง|The Jazz Singer released|จุดเริ่มต้นยุคภาพยนตร์เสียงในฮอลลีวูด|B
+lit|1930|e|⚽|ฟุตบอลโลกครั้งแรก|First FIFA World Cup|จัดที่อุรุกวัย เจ้าภาพเป็นแชมป์|B
+lit|1954|e|🦖|ภาพยนตร์ "ก็อดซิลล่า" ฉายครั้งแรก|Godzilla premieres|สะท้อนความหวาดกลัวอาวุธนิวเคลียร์|B
+lit|1997|e|⚡|"แฮร์รี่ พอตเตอร์" เล่มแรกตีพิมพ์|First Harry Potter book published|ชุดหนังสือขายกว่า 500 ล้านเล่ม|B
+exp|-138|a|🐫|จางเชียนเดินทางสู่ตะวันตก|Zhang Qian sets out westward|ปูทางสู่เส้นทางสายไหม|B
+exp|1000|a|🛶|ไลฟ์ เอริกสันขึ้นฝั่งอเมริกาเหนือ|Leif Erikson reaches North America|ไวกิ้งถึง "วินแลนด์" ก่อนโคลัมบัสราว 500 ปี|B
+exp|1271|e|🐪|มาร์โค โปโลออกเดินทางสู่เอเชีย|Marco Polo departs for Asia|จุดประกายความสนใจในจีนของชาวยุโรป|B
+exp|1325|e|🧳|อิบน์ บะฏูเฏาะฮ์เริ่มเดินทาง|Ibn Battuta begins his travels|เดินทางรวมกว่า 100,000 กิโลเมตร|B
+exp|1405|e|🚢|เจิ้งเหอออกสมุทรยาตราครั้งแรก|Zheng He's first voyage|กองเรือหมิงไปถึงเอเชียใต้และแอฟริกา|B
+exp|1488|e|🌊|ดีอัชอ้อมแหลมกู๊ดโฮป|Dias rounds the Cape of Good Hope|เปิดเส้นทางทะเลสู่มหาสมุทรอินเดีย|B
+exp|1492|e|⛵|โคลัมบัสถึงทวีปอเมริกา|Columbus reaches the Americas|เชื่อมโลกเก่าและโลกใหม่|B
+exp|1498|e|🧭|วาสโก ดา กามาถึงอินเดีย|Vasco da Gama reaches India|เส้นทางเรือตรงจากยุโรปสู่เอเชีย|B
+exp|1522|e|🌍|คณะมาเจลลันเดินเรือรอบโลกสำเร็จ|Magellan–Elcano circumnavigation completed|มาเจลลันเสียชีวิตระหว่างทาง|B
+exp|1606|e|🦘|ชาวยุโรปขึ้นฝั่งออสเตรเลียครั้งแรก|First recorded European landing in Australia|เรือดุยฟ์เคินของชาวดัตช์|B
+exp|1642|e|🏝️|แทสมันพบแทสเมเนียและนิวซีแลนด์|Tasman reaches Tasmania and New Zealand|นักสำรวจชาวดัตช์บันทึกดินแดนทั้งสองเป็นครั้งแรก|B
+exp|1770|e|🗺️|เจมส์ คุกสำรวจชายฝั่งออสเตรเลีย|Cook charts Australia's east coast|นำไปสู่อาณานิคมอังกฤษ|B
+exp|1799|e|🪨|ค้นพบศิลาโรเซตตา|Rosetta Stone found|ช่วยไขความลับอักษรไฮเออโรกลิฟ|M
+exp|1909|d|🧊|พีรีอ้างว่าถึงขั้วโลกเหนือ|Peary claims the North Pole|ยังเป็นข้อถกเถียงว่าคณะของเขาไปถึงจริงหรือไม่|B
+exp|1911|e|🐧|อามุนด์เซนพิชิตขั้วโลกใต้|Amundsen reaches the South Pole|คณะนอร์เวย์ไปถึงเป็นกลุ่มแรก|B
+exp|1911|e|⛰️|มาชูปิกชูเป็นที่รู้จักของโลก|Bingham brings Machu Picchu to world attention|นครอินคาที่ชาวท้องถิ่นรู้จักมาก่อน|U
+exp|1922|e|⚱️|ค้นพบสุสานตุตันคาเมน|Tutankhamun's tomb discovered|สุสานที่แทบไม่ถูกปล้นในหุบเขากษัตริย์|B
+exp|1953|e|🏔️|พิชิตยอดเอเวอเรสต์ครั้งแรก|First ascent of Mount Everest|เทนซิง นอร์เกย์ และเอดมันด์ ฮิลลารี|B
+exp|1960|e|🤿|ดำลงถึงร่องลึกชาเลนเจอร์|Trieste reaches the Challenger Deep|จุดที่ลึกที่สุดในมหาสมุทร|B
+med|-400|a|⚕️|ฮิปพอเครตีสวางรากฐานการแพทย์|Hippocrates and early Greek medicine|มองโรคว่ามีสาเหตุตามธรรมชาติ|B
+med|1025|e|📗|อิบน์ ซีนาเขียน "กฎแห่งการแพทย์"|Avicenna completes the Canon of Medicine|ตำราแพทย์ที่ใช้สอนหลายร้อยปี|B
+med|1347|e|🐀|กาฬโรคระบาดถึงยุโรป|Black Death reaches Europe|คร่าชีวิตชาวยุโรปราวหนึ่งในสามถึงครึ่งหนึ่ง|B
+med|1543|e|🫀|เวซาเลียสตีพิมพ์ตำรากายวิภาค|Vesalius publishes De humani corporis fabrica|กายวิภาคจากการผ่าศพจริง|B
+med|1628|e|🩸|ฮาร์วีย์อธิบายการไหลเวียนโลหิต|Harvey describes blood circulation|หัวใจสูบฉีดเลือดเป็นวงจร|B
+med|1796|e|💉|เจนเนอร์ทดลองวัคซีนฝีดาษ|Jenner's smallpox vaccination|จุดเริ่มต้นของวัคซีน|B
+med|1846|e|😴|สาธิตยาสลบอีเทอร์ต่อสาธารณะ|First public demonstration of ether anesthesia|การผ่าตัดโดยไม่เจ็บปวดที่โรงพยาบาลในบอสตัน|B
+med|1854|e|🚰|จอห์น สโนว์สืบต้นตออหิวาต์|John Snow traces the cholera outbreak|จุดกำเนิดระบาดวิทยา|B
+med|1854|e|🏮|ไนติงเกลเดินทางสู่สงครามไครเมีย|Florence Nightingale goes to Crimea|ปฏิรูปสุขอนามัยโรงพยาบาลสนาม วางรากฐานวิชาชีพพยาบาล|B
+med|1867|e|🧴|ลิสเตอร์เผยแพร่การผ่าตัดปลอดเชื้อ|Lister publishes antiseptic surgery|ลดการตายหลังผ่าตัดอย่างมาก|B
+med|1882|e|🦠|ค็อคค้นพบเชื้อวัณโรค|Koch identifies the tuberculosis bacterium|ยืนยันว่าเชื้อโรคเป็นสาเหตุของโรค|P
+med|1885|e|🐕|ปาสเตอร์ใช้วัคซีนพิษสุนัขบ้ากับคน|Pasteur's rabies vaccine used on a human|เด็กชายรอดจากโรคที่เคยรักษาไม่ได้|B
+med|1901|e|🅰️|ลันด์ชไตเนอร์ค้นพบหมู่เลือด|Landsteiner discovers blood groups|ทำให้การถ่ายเลือดปลอดภัย|P
+med|1921|e|🍬|สกัดอินซูลินสำเร็จ|Insulin isolated|เบาหวานกลายเป็นโรคที่ควบคุมได้|P
+med|1928|e|🍄|เฟลมมิงค้นพบเพนิซิลลิน|Fleming discovers penicillin|ยาปฏิชีวนะตัวแรก|P
+med|1948|e|🏥|ก่อตั้งองค์การอนามัยโลก|World Health Organization founded|หน่วยงานสาธารณสุขของสหประชาชาติ|H
+med|1955|e|🧒|วัคซีนโปลิโอของซอล์กได้ผล|Salk polio vaccine declared effective|นำไปสู่การกวาดล้างโปลิโอเกือบหมด|B
+med|1967|e|❤️|ปลูกถ่ายหัวใจมนุษย์ครั้งแรก|First human heart transplant|โดยคริสเตียน บาร์นาร์ด ที่เคปทาวน์|B
+med|1978|e|👶|ทารกหลอดแก้วคนแรก|First IVF baby born|หลุยส์ บราวน์เกิดที่อังกฤษ|P
+med|1980|e|🌍|ประกาศกวาดล้างไข้ทรพิษสำเร็จ|Smallpox declared eradicated|โรคติดเชื้อในมนุษย์โรคแรกที่หมดไป|H
+med|1983|e|🔴|ระบุเชื้อเอชไอวี|HIV identified|ไวรัสที่เป็นสาเหตุของโรคเอดส์|P
+med|2020|e|😷|WHO ประกาศโควิด-19 ระบาดใหญ่|WHO declares COVID-19 a pandemic|เปลี่ยนวิถีชีวิตผู้คนทั่วโลก|H
+trn|1783|e|🎈|มนุษย์ขึ้นบอลลูนครั้งแรก|First crewed hot-air balloon flight|บอลลูนพี่น้องมงกอลฟีเยเหนือปารีส|B
+trn|1804|e|🚂|หัวรถจักรไอน้ำบนรางคันแรก|Trevithick's first railway locomotive|จุดเริ่มต้นยุครถไฟ|B
+trn|1807|e|🛳️|เรือกลไฟเคลอร์มอนต์ของฟุลตัน|Fulton's steamboat Clermont|เรือกลไฟเชิงพาณิชย์ที่สำเร็จ|B
+trn|1817|e|🚲|ไดรส์ประดิษฐ์จักรยานไม้|Drais' running machine|ต้นแบบจักรยานสมัยใหม่ ยังไม่มีบันได|B
+trn|1825|e|🛤️|ทางรถไฟสต็อกตัน–ดาร์ลิงตันเปิด|Stockton and Darlington Railway opens|ทางรถไฟสาธารณะสายแรกที่ใช้หัวรถจักรไอน้ำ|B
+trn|1863|e|🚇|รถไฟใต้ดินลอนดอนเปิด|London Underground opens|รถไฟใต้ดินสายแรกของโลก|B
+trn|1869|e|⚓|คลองสุเอซเปิดใช้|Suez Canal opens|ย่นระยะเดินเรือจากยุโรปสู่เอเชีย|B
+trn|1869|e|🚞|ทางรถไฟข้ามทวีปอเมริกาเสร็จ|First U.S. transcontinental railroad completed|เชื่อมฝั่งตะวันออกกับตะวันตก|B
+trn|1886|e|🚗|เบนซ์จดสิทธิบัตรรถยนต์|Benz Patent-Motorwagen|รถยนต์สันดาปภายในคันแรกที่ใช้ได้จริง|B
+trn|1903|e|✈️|พี่น้องไรต์บินสำเร็จ|Wright brothers' first powered flight|บิน 12 วินาทีที่คิตตีฮอว์ก|S
+trn|1908|e|🚙|ฟอร์ดโมเดลทีออกจำหน่าย|Ford Model T introduced|รถยนต์ราคาย่อมเยาสำหรับคนทั่วไป|B
+trn|1912|e|🧊|เรือไททานิกอับปาง|Titanic sinks|ชนภูเขาน้ำแข็งในเที่ยวแรก|B
+trn|1914|e|🚢|คลองปานามาเปิดใช้|Panama Canal opens|เชื่อมแอตแลนติกกับแปซิฟิก|B
+trn|1927|e|🛩️|ลินด์เบิร์กบินเดี่ยวข้ามแอตแลนติก|Lindbergh's solo transatlantic flight|นิวยอร์กถึงปารีสแบบไม่หยุดพัก|S
+trn|1937|e|💨|เรือเหาะฮินเดนบวร์กระเบิด|Hindenburg disaster|ปิดฉากยุคเรือเหาะขนส่งผู้โดยสาร|B
+trn|1952|e|🛫|บริการสายการบินไอพ่นครั้งแรก|First jet airliner service|เครื่องบินเดอ ฮาวิลแลนด์ โคเมต|B
+trn|1964|e|🚅|รถไฟชินคันเซ็นเปิดให้บริการ|Shinkansen bullet train opens|รถไฟความเร็วสูงสายแรกของโลก|B
+trn|1969|e|🛬|คองคอร์ดขึ้นบินครั้งแรก|Concorde's first flight|เครื่องบินโดยสารความเร็วเหนือเสียงของอังกฤษ–ฝรั่งเศส|B
+trn|1994|e|🚄|อุโมงค์ใต้ช่องแคบอังกฤษเปิด|Channel Tunnel opens|เชื่อมอังกฤษกับฝรั่งเศส|B
+mod|1914|e|💣|สงครามโลกครั้งที่หนึ่งเริ่มต้น|World War I begins|มหาอำนาจทั่วโลกเข้าร่วมสงคราม|B
+mod|1917|e|🚩|การปฏิวัติรัสเซีย|Russian Revolution|ระบอบซาร์ล่มสลาย|B
+mod|1929|e|📉|ตลาดหุ้นวอลล์สตรีตล่ม|Wall Street Crash|จุดเริ่มต้นภาวะเศรษฐกิจตกต่ำครั้งใหญ่|B
+mod|1939|e|🪖|สงครามโลกครั้งที่สองเริ่มต้น|World War II begins|สงครามที่ร้ายแรงที่สุดในประวัติศาสตร์|B
+mod|1945|e|🇺🇳|ก่อตั้งสหประชาชาติ|United Nations founded|รักษาสันติภาพหลังสงครามโลก|B
+mod|1947|e|🇮🇳|อินเดียได้รับเอกราช|Indian independence|สิ้นสุดการปกครองของอังกฤษ|B
+mod|1948|e|📜|ปฏิญญาสากลว่าด้วยสิทธิมนุษยชน|Universal Declaration of Human Rights|รับรองสิทธิพื้นฐานของมนุษย์ทุกคน|B
+mod|1949|e|⭐|สถาปนาสาธารณรัฐประชาชนจีน|People's Republic of China founded|ประกาศที่จัตุรัสเทียนอันเหมิน|B
+mod|1950|e|🎖️|สงครามเกาหลีเริ่มต้น|Korean War begins|ความขัดแย้งใหญ่ครั้งแรกของสงครามเย็น|B
+mod|1955|e|🤝|การประชุมบันดุง|Bandung Conference|ประเทศเอเชียและแอฟริการ่วมประชุมที่อินโดนีเซีย|B
+mod|1957|e|🇬🇭|กานาได้รับเอกราช|Ghana gains independence|ชาติแรกในแอฟริกาใต้สะฮาราที่ได้เอกราช|B
+mod|1961|e|🧱|สร้างกำแพงเบอร์ลิน|Berlin Wall built|สัญลักษณ์การแบ่งแยกยุคสงครามเย็น|B
+mod|1962|e|🚨|วิกฤตการณ์ขีปนาวุธคิวบา|Cuban Missile Crisis|โลกเข้าใกล้สงครามนิวเคลียร์มากที่สุด|B
+mod|1963|e|🎤|สุนทรพจน์ "ข้าพเจ้ามีความฝัน"|"I Have a Dream" speech|เรียกร้องความเท่าเทียมทางเชื้อชาติ|B
+mod|1979|e|🕌|การปฏิวัติอิหร่าน|Iranian Revolution|ระบอบชาห์ล่มสลาย สถาปนาสาธารณรัฐอิสลาม|B
+mod|1986|e|☢️|อุบัติเหตุเชอร์โนบิล|Chernobyl disaster|อุบัติภัยนิวเคลียร์ร้ายแรงในยูเครน|B
+mod|1989|e|🔨|กำแพงเบอร์ลินถูกทลาย|Fall of the Berlin Wall|สัญลักษณ์การสิ้นสุดสงครามเย็นในยุโรป|B
+mod|1991|e|🏳️|สหภาพโซเวียตล่มสลาย|Dissolution of the Soviet Union|แตกเป็น 15 ประเทศเอกราช|B
+mod|1994|e|🗳️|แมนเดลาเป็นประธานาธิบดี|Nelson Mandela elected president|การเลือกตั้งที่ทุกเชื้อชาติลงคะแนนได้ครั้งแรก|B
+mod|1997|e|🌇|ส่งมอบฮ่องกงคืนแก่จีน|Hong Kong handover|สิ้นสุดการปกครองของอังกฤษกว่า 150 ปี|B
+mod|2002|e|💶|ธนบัตรและเหรียญยูโรเริ่มใช้|Euro banknotes and coins introduced|สกุลเงินร่วมที่ใช้ในหลายประเทศยุโรป|B
+mod|2008|e|🏦|วิกฤตการเงินโลก|Global financial crisis|เศรษฐกิจถดถอยทั่วโลก|B
+spc|1926|e|🎆|ก็อดดาร์ดปล่อยจรวดเชื้อเพลิงเหลว|Goddard's liquid-fuel rocket|ต้นแบบจรวดอวกาศสมัยใหม่|N
+spc|1957|e|🛰️|สปุตนิก 1 ดาวเทียมดวงแรก|Sputnik 1 launched|เปิดฉากยุคอวกาศ|N
+spc|1961|e|👨‍🚀|ยูริ กาการินโคจรรอบโลก|Yuri Gagarin orbits Earth|มนุษย์คนแรกในอวกาศ|N
+spc|1963|e|👩‍🚀|เทเรชโควา สตรีคนแรกในอวกาศ|Valentina Tereshkova in space|โคจรรอบโลก 48 รอบ|E
+spc|1965|e|🧑‍🚀|เลโอนอฟเดินในอวกาศครั้งแรก|First spacewalk|ออกนอกยานวอสฮอด 2 ราว 12 นาที|N
+spc|1969|e|🌕|อะพอลโล 11 ลงจอดดวงจันทร์|Apollo 11 Moon landing|นีล อาร์มสตรอง เหยียบดวงจันทร์คนแรก|N
+spc|1971|e|🏠|สถานีอวกาศซัลยุต 1|Salyut 1, first space station|สถานีอวกาศแห่งแรกในวงโคจร|N
+spc|1976|e|🔴|ไวกิ้ง 1 ลงจอดดาวอังคาร|Viking 1 lands on Mars|ส่งภาพพื้นผิวดาวอังคารกลับมา|N
+spc|1977|e|📀|ส่งยานวอยเอเจอร์|Voyager probes launched|พร้อมแผ่นเสียงทองคำบันทึกเรื่องราวของโลก|N
+spc|1981|e|🚀|กระสวยอวกาศเที่ยวบินแรก|First Space Shuttle flight|ยานโคลัมเบียที่นำกลับมาใช้ซ้ำได้|N
+spc|1990|e|🔭|ส่งกล้องโทรทรรศน์ฮับเบิล|Hubble Space Telescope launched|ภาพจักรวาลจากเหนือชั้นบรรยากาศ|N
+spc|1998|e|🏗️|ส่งโมดูลแรกของสถานีอวกาศนานาชาติ|First ISS module launched|ความร่วมมือของหลายชาติในวงโคจร|N
+spc|2003|e|🐼|จีนส่งมนุษย์สู่อวกาศครั้งแรก|China's first crewed spaceflight|หยาง ลี่เหว่ย กับยานเสินโจว 5|B
+spc|2012|e|🤖|คิวริออซิตีลงจอดดาวอังคาร|Curiosity rover lands on Mars|ห้องปฏิบัติการเคลื่อนที่บนดาวอังคาร|N
+spc|2014|e|☄️|ยานฟิเลลงจอดบนดาวหาง|Philae lands on a comet|ภารกิจโรเซตตาลงจอดบนนิวเคลียสดาวหางได้ครั้งแรก|E
+spc|2015|e|🤍|นิวฮอไรซันส์บินผ่านดาวพลูโต|New Horizons flies past Pluto|ภาพระยะใกล้ครั้งแรกของดาวพลูโต|N
+spc|2019|e|🕳️|ภาพถ่ายหลุมดำภาพแรก|First image of a black hole|หลุมดำในกาแล็กซี M87|N
+spc|2021|e|🌟|ส่งกล้องเจมส์ เวบบ์|James Webb Space Telescope launched|กล้องอินฟราเรดมองกาแล็กซียุคแรก|N
+spc|2023|e|🌗|จันทรายาน-3 ลงจอดใกล้ขั้วใต้ดวงจันทร์|Chandrayaan-3 lands near the Moon's south pole|อินเดียเป็นชาติแรกที่ลงจอดบริเวณนั้น|I
+th|671|e|🛕|ภิกษุอี้จิงแวะพำนักที่ศรีวิชัย|Yijing visits Srivijaya|ศรีวิชัยเป็นศูนย์กลางพุทธศาสนาและการค้าทางทะเล|B
+th|800|a|☸️|บุโรพุทโธสร้างขึ้น|Borobudur built|พุทธสถานใหญ่ที่สุดในโลกบนเกาะชวา|U
+th|802|d|🏯|ชัยวรมันที่ 2 สถาปนาอาณาจักรพระนคร|Jayavarman II founds the Khmer Empire|ปีตามธรรมเนียมของการสถาปนาจักรวรรดิเขมร|B
+th|1010|e|🐉|ราชวงศ์หลีย้ายราชธานีไปทังล็อง|Thang Long becomes Vietnam's capital|ราชธานีที่ต่อมาคือกรุงฮานอย|U
+th|1044|e|🛕|พระเจ้าอโนรธาขึ้นครองพุกาม|Anawrahta founds the Pagan Empire|รวมพม่าและเผยแผ่พุทธศาสนาเถรวาท|B
+th|1150|a|🏛️|ปราสาทนครวัดสร้างขึ้น|Angkor Wat built|รัชกาลพระเจ้าสุริยวรมันที่ 2|U
+th|1238|a|🏯|สถาปนาอาณาจักรสุโขทัย|Sukhothai Kingdom founded|นักวิชาการระบุปีต่างกันเล็กน้อย|F
+th|1283|d|✍️|การประดิษฐ์ลายสือไทย|Creation of the Thai script|ปีตามจารึกหลักที่ 1 ซึ่งยังมีข้อถกเถียง|F
+th|1293|e|🌺|อาณาจักรมัชปาหิตก่อตั้ง|Majapahit Empire founded|จักรวรรดิที่ทรงอำนาจที่สุดของหมู่เกาะอินโดนีเซีย|B
+th|1296|e|🏰|สร้างเมืองเชียงใหม่|Founding of Chiang Mai|พญามังรายสร้างเป็นราชธานีล้านนา|F
+th|1351|e|👑|สถาปนากรุงศรีอยุธยา|Founding of Ayutthaya|ราชธานีที่รุ่งเรืองยาวนาน 417 ปี|U
+th|1353|e|🐘|เจ้าฟ้างุ้มสถาปนาล้านช้าง|Fa Ngum founds Lan Xang|รากฐานของประเทศลาว|B
+th|1400|a|⛵|รัฐสุลต่านมะละกาก่อตั้ง|Malacca Sultanate founded|เมืองท่าการค้าบนช่องแคบมะละกา|B
+th|1767|e|🔥|เสียกรุงศรีอยุธยาครั้งที่สอง|Fall of Ayutthaya|ก่อนการกอบกู้และตั้งกรุงธนบุรี|F
+th|1782|e|🏙️|สถาปนากรุงเทพมหานคร|Founding of Bangkok as capital|ย้ายราชธานีมาฝั่งตะวันออกของเจ้าพระยา|F
+th|1784|e|💚|อัญเชิญพระแก้วมรกตสู่วัดพระศรีรัตนศาสดาราม|Emerald Buddha enshrined at Wat Phra Kaew|พระพุทธรูปคู่บ้านคู่เมือง|F
+th|1819|e|🦁|ก่อตั้งสถานีการค้าสิงคโปร์|Modern Singapore founded|แรฟเฟิลส์ตั้งสถานีการค้า|B
+th|1855|e|📝|สนธิสัญญาเบาว์ริง|Bowring Treaty|สยามเปิดการค้าเสรีกับอังกฤษ|B
+th|1883|e|✉️|ไปรษณีย์สยามเปิดบริการ|Siam's postal service begins|ที่ทำการไปรษณีย์แห่งแรกเปิดในกรุงเทพฯ|F
+th|1893|e|⚓|วิกฤตการณ์ ร.ศ. 112|Franco-Siamese crisis of 1893|สยามเสียดินแดนฝั่งซ้ายแม่น้ำโขง|B
+th|1896|e|🇵🇭|การปฏิวัติฟิลิปปินส์เริ่มต้น|Philippine Revolution begins|การต่อสู้เพื่อเอกราชจากสเปน|B
+th|1897|e|🚃|รถไฟหลวงกรุงเทพฯ–อยุธยาเปิดเดินรถ|Bangkok–Ayutthaya railway opens|จุดเริ่มต้นการรถไฟไทย|F
+th|1905|e|🔓|พระราชบัญญัติเลิกทาส|Slave Abolition Act in Siam|ยกเลิกทาสอย่างเป็นขั้นตอนโดยสันติ|F
+th|1917|e|🇹🇭|ธงไตรรงค์เป็นธงชาติ|Tricolour adopted as Siam's flag|ธงแถบสามสี แดง ขาว น้ำเงิน|F
+th|1932|e|📘|การเปลี่ยนแปลงการปกครอง พ.ศ. 2475|Siamese revolution of 1932|สู่ระบอบรัฐธรรมนูญ|B
+th|1934|e|🎓|ก่อตั้งมหาวิทยาลัยธรรมศาสตร์|Thammasat University founded|เดิมชื่อมหาวิทยาลัยวิชาธรรมศาสตร์และการเมือง|F
+th|1939|e|🗺️|เปลี่ยนชื่อสยามเป็นประเทศไทย|Siam renamed Thailand|ชื่อประเทศไทยเริ่มใช้อย่างเป็นทางการ|B
+th|1945|e|🇮🇩|อินโดนีเซียประกาศเอกราช|Indonesia proclaims independence|ซูการ์โนและฮัตตาอ่านคำประกาศ|B
+th|1965|e|🇸🇬|สิงคโปร์เป็นประเทศเอกราช|Singapore becomes independent|แยกตัวจากมาเลเซีย|B
+th|1966|e|🏅|เอเชียนเกมส์ที่กรุงเทพฯ ครั้งแรก|Asian Games in Bangkok|ครั้งแรกที่ไทยเป็นเจ้าภาพการแข่งขันเอเชียนเกมส์|B
+th|1967|e|🤝|ก่อตั้งอาเซียนด้วยปฏิญญากรุงเทพฯ|ASEAN founded by the Bangkok Declaration|ห้าประเทศผู้ก่อตั้งลงนามที่กรุงเทพฯ|A
+th|1999|e|🚝|รถไฟฟ้าบีทีเอสเปิดให้บริการ|BTS Skytrain opens|ระบบรถไฟฟ้าขนส่งมวลชนสายแรกของกรุงเทพฯ|B
+th|2004|e|🌊|คลื่นสึนามิในมหาสมุทรอินเดีย|Indian Ocean tsunami|กระทบหลายประเทศรวมถึงฝั่งอันดามันของไทย|B
+th|2006|e|🛬|ท่าอากาศยานสุวรรณภูมิเปิด|Suvarnabhumi Airport opens|ท่าอากาศยานนานาชาติหลักของไทย|B`;
+const DB=RAW.trim().split('\n').map((l,i)=>{const f=l.split('|');return{id:'E'+String(i+1).padStart(3,'0'),cat:f[0],y:+f[1],conf:f[2],emo:f[3],th:f[4],en:f[5],desc:f[6],src:f[7],nf:f.length}});
+const BY={};DB.forEach(e=>BY[e.id]=e);
+
+/* ================= 3) CHRONOLOGY ================= */
+const key=y=>y<0?y+1:y;/* astronomical numbering: 1 BCE = 0, no year zero in data */
+const Chrono={fmt:(y,c)=>(c&&c!=='e'?'ราว ':'')+(y<0?`${-y} ปีก่อน ค.ศ.`:`ค.ศ. ${y}`),
+ be:y=>{const b=key(y)+543;return b>0?'ตรงกับ พ.ศ. '+b:''},
+ era:y=>y<-3000?'ยุคก่อนประวัติศาสตร์':y<-500?'ยุคโบราณ':y<500?'ยุคคลาสสิก':y<1500?'ยุคกลาง':y<1800?'ยุคต้นสมัยใหม่':y<1945?'ยุคอุตสาหกรรมและจักรวรรดิ':'ยุคร่วมสมัย',
+ conf:{e:'ปีแน่นอน',a:'ปีโดยประมาณ',d:'ปีตามธรรมเนียม/มีข้อถกเถียง'},
+ confL:{e:'มีบันทึกระบุปีชัดเจน',a:'ปีประมาณจากหลักฐาน นักวิชาการอาจระบุต่างกันเล็กน้อย เกมใช้ปีตัวแทนนี้เทียบลำดับ',d:'ปีตามธรรมเนียมหรือยังมีข้อถกเถียง เกมใช้ปีที่นิยมอ้างอิงเทียบลำดับ'},
+ gap:(a,b)=>Math.abs(key(a)-key(b))};
+
+/* ================= 4) RULES ENGINE (pure, host-authoritative) ================= */
+const COLORS=['#ffcf5c','#5fe0d0','#ff7aa8','#9aa6ff','#7be07b','#ff9a52'];
+const DEF={rules:'classic',hand:5,rounds:8,penalty:'none',cats:CATKEYS.filter(c=>c!=='th'),thai:true,modern:true,approx:true,learn:false,diff:'normal'};
+const Engine={
+ pool:s=>DB.filter(e=>(e.cat==='th'?s.thai:s.cats.includes(e.cat))&&(s.modern||e.y<1900)&&(s.approx||e.conf==='e')),
+ need:(s,n)=>n*s.hand+1+n,
+ create(s,pl){if(pl.length<2||pl.length>6)throw new Error('ต้องมีผู้เล่น 2–6 คน');const ids=shuffle(this.pool(s).map(e=>e.id));if(ids.length<this.need(s,pl.length))throw new Error('การ์ดในกองไม่พอสำหรับการตั้งค่านี้ กรุณาเลือกหมวดเพิ่ม');
+  const st={gid:Math.random().toString(36).slice(2,9),s:clone(s),players:pl.map((p,i)=>({name:p.name,color:COLORS[i],bot:!!p.bot,diff:p.diff||s.diff,cid:p.cid||null,hand:[],score:0,ok:0,bad:0,owed:0,conn:true,mem:{}})),deck:ids,timeline:[],discard:[],order:pl.map((_,i)=>i),rp:0,cur:0,turnId:1,round:1,seq:0,over:false,winners:[],sudden:false,deckOut:false,last:null,log:[]};
+  st.timeline.push(st.deck.pop());st.players.forEach(p=>{for(let k=0;k<s.hand;k++)p.hand.push(st.deck.pop())});return st},
+ check(st,p,hi,id,pos,tid){if(st.over)return'เกมจบแล้ว';if(p!==st.cur)return'ยังไม่ถึงตาของคุณ';if(tid!==st.turnId)return'คำสั่งนี้หมดอายุแล้ว (ตาเดินเปลี่ยนไปแล้ว)';const pl=st.players[p];
+  if(!Number.isInteger(hi)||hi<0||hi>=pl.hand.length)return'ไม่พบการ์ดใบนี้ในมือ';if(id!=null&&pl.hand[hi]!==id)return'การ์ดไม่ตรงกับที่อยู่ในมือ';if(!Number.isInteger(pos)||pos<0||pos>st.timeline.length)return'ตำแหน่งบนเส้นเวลาไม่ถูกต้อง';return null},
+ play(st,p,hi,id,pos,tid,est){const err=this.check(st,p,hi,id,pos,tid);if(err)return{err};
+  const pl=st.players[p],cid=pl.hand[hi],e=BY[cid],k=key(e.y),tl=st.timeline,K=i=>key(BY[tl[i]].y),sc=st.s.rules==='score';
+  let lo=0;while(lo<tl.length&&K(lo)<k)lo++;let hi2=lo;while(hi2<tl.length&&K(hi2)<=k)hi2++;
+  const ok=pos>=lo&&pos<=hi2;/* same year: any position among equal years counts as correct */
+  const Y=x=>x?{id:x,y:BY[x].y}:null,before=Y(lo>0?tl[lo-1]:null),after=Y(hi2<tl.length?tl[hi2]:null),ties=tl.slice(lo,hi2).map(Y),pb=Y(pos>0?tl[pos-1]:null),pa=Y(pos<tl.length?tl[pos]:null);
+  pl.hand.splice(hi,1);let gained=0;
+  if(ok){tl.splice(pos,0,cid);pl.ok++;if(sc){gained=10;pl.score+=10}}
+  else{st.discard.push(cid);pl.bad++;if(sc&&st.s.penalty==='minus'){gained=-5;pl.score-=5}if(!sc){if(st.deck.length)pl.hand.push(st.deck.pop());else{st.deckOut=true;pl.owed++}}}
+  if(sc)while(pl.hand.length<st.s.hand&&st.deck.length)pl.hand.push(st.deck.pop());
+  const hid=new Set(st.deck);st.players.forEach(q=>q.hand.forEach(x=>hid.add(x)));
+  const ctx=DB.filter(x=>x.id!==cid&&!hid.has(x.id)&&x.cat!==e.cat).map(x=>[Math.abs(key(x.y)-k),x.id]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(a=>Y(a[1]));
+  st.last={seq:++st.seq,p,id:cid,y:e.y,pos,ok,gained,before,after,ties,pb,pa,ctx,est:est==null?null:est};
+  st.log.unshift(`${pl.name}: ${e.th} — ${ok?'ถูก':'ผิด'}`);st.log.length=Math.min(st.log.length,30);
+  this.advance(st);return{ok:true}},
+ skip(st){if(st.over)return;st.log.unshift('ข้ามตา: '+st.players[st.cur].name);this.advance(st)},
+ advance(st){st.turnId++;let rp=st.rp;
+  for(let g=0;g<100;g++){rp++;if(rp>=st.order.length){this.endRound(st);if(st.over)return;rp=0}
+   const p=st.order[rp];if(st.players[p].hand.length){st.rp=rp;st.cur=p;return}
+   if(st.s.rules==='score'&&st.order.every(i=>!st.players[i].hand.length)){this.finish(st);return}}
+  this.finish(st)},
+ endRound(st){const P=st.players;
+  if(st.s.rules==='classic'){const z=st.order.filter(i=>!P[i].hand.length&&!P[i].owed);
+   if(z.length===1)return this.finish(st,z);
+   if(z.length>1){if(st.deck.length>=z.length){z.forEach(i=>P[i].hand.push(st.deck.pop()));st.order=z;st.sudden=true;st.round++;st.log.unshift('⚡ หมดมือพร้อมกัน! รอบดวลตัดสิน');return}return this.finish(st,z)}
+   if(st.deckOut){const m=Math.min(...st.order.map(i=>P[i].hand.length+P[i].owed));return this.finish(st,st.order.filter(i=>P[i].hand.length+P[i].owed===m))}
+   st.round++}
+  else{st.round++;if(st.round>st.s.rounds||!st.deck.length)return this.finish(st)}},
+ finish(st,ws){st.over=true;if(!ws){const P=st.players,b=Math.max(...P.map(p=>p.score));const c=P.map((_,i)=>i).filter(i=>P[i].score===b);const bo=Math.max(...c.map(i=>P[i].ok));ws=c.filter(i=>P[i].ok===bo)}st.winners=ws},
+ view(st,seat){return{gid:st.gid,seat,s:st.s,players:st.players.map(p=>({name:p.name,color:p.color,bot:p.bot,diff:p.diff,n:p.hand.length+p.owed,score:p.score,ok:p.ok,bad:p.bad,conn:p.conn})),
+  timeline:st.timeline.map(id=>({id,y:BY[id].y})),hand:st.players[seat]?st.players[seat].hand.slice():[],cur:st.cur,turnId:st.turnId,round:st.round,over:st.over,winners:st.winners.slice(),last:st.last,deck:st.deck.length,sudden:st.sudden,order:st.order.slice()}}
+};
+
+/* ================= 5) AI: simulated imperfect memory; sees only revealed timeline years ================= */
+const AI={SD:{easy:2.2,normal:.9,hard:.3},
+ est(st,p,id){const pl=st.players[p];if(pl.mem[id]==null){const e=BY[id],age=Math.max(40,2026-e.y);let sd=this.SD[pl.diff]*(12+.1*age);if(e.conf!=='e')sd*=1.25;let v=Math.round(e.y+gauss()*sd);if(v===0)v=1;if(v>2026)v=2026;pl.mem[id]=v}return pl.mem[id]},
+ choose(st,p){const pl=st.players[p],ys=st.timeline.map(id=>key(BY[id].y));
+  const o=pl.hand.map((id,hi)=>{const g=this.est(st,p,id),k=key(g);let pos=0;while(pos<ys.length&&ys[pos]<k)pos++;const L=pos?ys[pos-1]:-1e9,R=pos<ys.length?ys[pos]:1e9;return{hi,id,pos,g,m:Math.min(k-L,R-k)}}).sort((a,b)=>b.m-a.m);
+  return pl.diff==='easy'?o[rnd(o.length)]:o[0]}};
+
+/* ================= 6) AUDIO (WebAudio synth, fails gracefully) ================= */
+const Snd={ctx:null,sfx:store.get('cq_sfx',true),mus:store.get('cq_mus',false),m:null,
+ init(){if(this.ctx)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this.ctx=new C();this.out=this.ctx.createGain();this.out.gain.value=.5;this.out.connect(this.ctx.destination);if(this.mus)this.startM()}catch(e){this.ctx=null}},
+ tone(f,d,ty,v,t0,f2){if(!this.ctx||!this.sfx)return;try{const c=this.ctx,t=c.currentTime+(t0||0),o=c.createOscillator(),g=c.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.2,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(this.out);o.start(t);o.stop(t+d+.05)}catch(e){}},
+ play(n){const T=(...a)=>this.tone(...a),M={sel:()=>T(880,.08,'triangle',.12),click:()=>T(600,.05,'sine',.08),place:()=>{T(160,.18,'sine',.3);T(90,.25,'triangle',.2)},reveal:()=>T(220,.6,'sawtooth',.06,0,1500),ok:()=>[523,659,784,1047].forEach((f,i)=>T(f,.35,'triangle',.18,.08*i)),bad:()=>T(320,.45,'square',.07,0,110),turn:()=>[660,990].forEach((f,i)=>T(f,.2,'triangle',.14,.1*i)),win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>T(f,.45,'triangle',.2,.15*i))};if(M[n])M[n]()},
+ startM(){if(!this.ctx||this.m)return;try{const c=this.ctx,g=c.createGain(),f=c.createBiquadFilter();g.gain.value=0;g.gain.linearRampToValueAtTime(.07,c.currentTime+3);f.type='lowpass';f.frequency.value=800;f.connect(g);g.connect(this.out);
+  const os=[110,164.8,220,277.2].map((fr,i)=>{const o=c.createOscillator();o.type=i%2?'triangle':'sine';o.frequency.value=fr;o.detune.value=(i-1.5)*7;o.connect(f);o.start();return o});
+  const l=c.createOscillator(),lg=c.createGain();l.frequency.value=.07;lg.gain.value=350;l.connect(lg);lg.connect(f.frequency);l.start();os.push(l);
+  const tick=setInterval(()=>{try{const t=c.currentTime,o=c.createOscillator(),q=c.createGain();o.type='square';o.frequency.value=2400;q.gain.setValueAtTime(.01,t);q.gain.exponentialRampToValueAtTime(.0001,t+.04);o.connect(q);q.connect(this.out);o.start(t);o.stop(t+.05)}catch(e){}},1000);
+  this.m={g,os,tick}}catch(e){}},
+ stopM(){const m=this.m;if(!m)return;this.m=null;clearInterval(m.tick);try{m.g.gain.linearRampToValueAtTime(0,this.ctx.currentTime+.5);setTimeout(()=>m.os.forEach(o=>{try{o.stop()}catch(e){}}),600)}catch(e){}},
+ togM(){this.mus=!this.mus;store.set('cq_mus',this.mus);this.init();this.mus?this.startM():this.stopM();App.render()},
+ togS(){this.sfx=!this.sfx;store.set('cq_sfx',this.sfx);App.render()}};
+document.addEventListener('pointerdown',()=>{Snd.init();try{Snd.ctx&&Snd.ctx.state==='suspended'&&Snd.ctx.resume()}catch(e){}},{passive:true});
+
+/* ================= 7) NETWORK (PeerJS WebRTC, host-authoritative) ================= */
+const Net={peer:null,role:null,code:null,conns:{},conn:null,L:null,st:null,left:false,name:'',pend:null,rt:null,
+ pid:c=>'chronoquest-th2-'+c,
+ load(){return new Promise((res,rej)=>{if(window.Peer)return res();const u=['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];let i=0;const nx=()=>{if(i>=u.length)return rej(new Error('โหลดระบบเครือข่าย (PeerJS) ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต'));const s=document.createElement('script');s.src=u[i++];s.onload=()=>window.Peer?res():nx();s.onerror=nx;document.head.append(s)};nx()})},
+ open(id){return new Promise((res,rej)=>{let p;try{p=id?new Peer(id,{debug:0}):new Peer({debug:0})}catch(e){return rej(e)}let ok=false;
+  const to=setTimeout(()=>{if(!ok){try{p.destroy()}catch(e){}rej(Object.assign(new Error('หมดเวลาเชื่อมต่อเซิร์ฟเวอร์จับคู่'),{type:'timeout'}))}},15000);
+  p.on('open',()=>{ok=true;clearTimeout(to);res(p)});
+  p.on('error',e=>{if(!ok){clearTimeout(to);try{p.destroy()}catch(x){}rej(e)}else this.peerErr(e)});
+  p.on('disconnected',()=>{if(ok&&!this.left&&!p.destroyed)setTimeout(()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}},1500)})})},
+ reset(){this.left=true;clearTimeout(this.rt);try{this.peer&&this.peer.destroy()}catch(e){}Object.assign(this,{peer:null,role:null,code:null,conns:{},conn:null,L:null,st:null,pend:null})},
+ seatFor(L,st,name,cid){
+  if(st){const i=st.players.findIndex(p=>p.name===name&&!p.bot);if(i<0)return{err:'เกมเริ่มแล้ว — ใช้ชื่อเดิมของคุณเพื่อกลับเข้าห้อง'};if(i===0)return{err:'ชื่อนี้เป็นของโฮสต์'};if(st.players[i].conn&&st.players[i].cid!==cid)return{err:'ชื่อนี้กำลังออนไลน์อยู่ในห้อง'};return{seat:i}}
+  const i=L.seats.findIndex(p=>p.name===name);if(i===0)return{err:'ชื่อนี้เป็นของโฮสต์ กรุณาใช้ชื่ออื่น'};
+  if(i>0){if(L.seats[i].conn&&L.seats[i].cid!==cid)return{err:'ชื่อนี้ถูกใช้แล้วในห้อง'};return{seat:i}}
+  if(L.seats.length>=L.max)return{err:'ห้องเต็มแล้ว'};L.seats.push({name,cid,conn:false});return{seat:L.seats.length-1}},
+ async host(name,saved){this.reset();this.left=false;this.role='host';await this.load();let code=saved?saved.code:genCode(),p=null,last;
+  for(let k=0;k<6&&!p;k++){try{p=await this.open(this.pid(code))}catch(e){last=e;if(e.type==='unavailable-id'){if(saved)await sleep(3000);else code=genCode()}else throw e}}
+  if(!p)throw last||new Error('เปิดห้องไม่สำเร็จ');this.peer=p;this.code=code;this.name=name;
+  if(saved){this.L=saved.L;this.st=saved.st;this.L.seats.forEach((s,i)=>s.conn=i===0);if(this.st)this.st.players.forEach((q,i)=>q.conn=i===0)}
+  else this.L={code,max:4,s:clone(App.s),seats:[{name,cid:MYCID,conn:true}]};
+  p.on('connection',c=>this.onConn(c));this.push()},
+ onConn(c){c.on('data',d=>this.hostMsg(c,d));const cl=()=>{if(c.seat!=null&&this.conns[c.seat]===c){delete this.conns[c.seat];this.setConn(c.seat,false);this.push()}};c.on('close',cl);c.on('error',cl)},
+ setConn(i,b){if(this.L&&this.L.seats[i])this.L.seats[i].conn=b;if(this.st&&this.st.players[i])this.st.players[i].conn=b},
+ hostMsg(c,d){if(!d||typeof d!=='object'||this.role!=='host')return;
+  if(d.t==='hello'){const name=String(d.name||'').trim().slice(0,16),cid=String(d.cid||'');if(!name)return c.send({t:'err',m:'กรุณาใส่ชื่อ',fatal:1});
+   const r=this.seatFor(this.L,this.st,name,cid);if(r.err){c.send({t:'err',m:r.err,fatal:1});setTimeout(()=>{try{c.close()}catch(e){}},600);return}
+   const old=this.conns[r.seat];if(old&&old!==c){old.seat=null;try{old.close()}catch(e){}}
+   c.seat=r.seat;this.conns[r.seat]=c;if(this.L.seats[r.seat])this.L.seats[r.seat].cid=cid;if(this.st)this.st.players[r.seat].cid=cid;this.setConn(r.seat,true);
+   c.send({t:'welcome',seat:r.seat,code:this.code});this.push();return}
+  if(c.seat==null||!this.st)return;
+  if(d.t==='play'){const r=Engine.play(this.st,c.seat,d.hi,d.id,d.pos,d.tid,null);if(r.err)c.send({t:'err',m:r.err});else this.push()}},
+ pubL(){return{code:this.code,max:this.L.max,s:this.L.s,seats:this.L.seats.map(x=>({name:x.name,conn:x.conn}))}},
+ push(){if(this.role!=='host')return;store.set('cq_host',{code:this.code,L:this.L,st:this.st,name:this.L.seats[0].name});const pub=this.pubL();
+  for(const k in this.conns){const c=this.conns[k];try{if(c.open)c.send(this.st?{t:'state',v:Engine.view(this.st,+k)}:{t:'lobby',L:pub})}catch(e){}}
+  if(this.st)App.onState(Engine.view(this.st,0));else App.onLobby(pub)},
+ start(){const L=this.L;if(L.seats.length<2)return toast('ต้องมีผู้เล่นอย่างน้อย 2 คน','bad');try{this.st=Engine.create(L.s,L.seats.map(x=>({name:x.name,cid:x.cid})));this.st.players.forEach((p,i)=>p.conn=L.seats[i].conn);this.push()}catch(e){toast(e.message,'bad')}},
+ kick(i){if(i<1||this.st||this.L.seats[i].conn)return;this.L.seats.splice(i,1);const n={};for(const k in this.conns){const c=this.conns[k],j=+k>i?+k-1:+k;c.seat=j;n[j]=c}this.conns=n;this.push()},
+ skip(){if(this.st&&!this.st.over&&!this.st.players[this.st.cur].conn){Engine.skip(this.st);this.push()}},
+ lobbyBack(){this.st=null;this.push()},
+ async join(code,name){this.reset();this.left=false;this.role='client';this.code=code;this.name=name;await this.load();this.peer=await this.open(null);
+  return new Promise((res,rej)=>{this.pend={res,rej};this.connect();setTimeout(()=>{if(this.pend){this.pend=null;rej(new Error('ไม่พบห้องหรือโฮสต์ไม่ตอบสนอง'))}},16000)})},
+ connect(){if(this.left||!this.peer)return;let c;try{c=this.peer.connect(this.pid(this.code),{reliable:true})}catch(e){return this.retry()}
+  const wd=setTimeout(()=>{if(!c.open){try{c.close()}catch(e){}if(!this.pend)this.retry()}},10000);
+  c.on('open',()=>{clearTimeout(wd);this.conn=c;c.send({t:'hello',name:this.name,cid:MYCID})});
+  c.on('data',d=>this.cliMsg(d));
+  const cl=()=>{if(this.conn===c){this.conn=null;if(!this.left){App.setNet('ขาดการเชื่อมต่อกับโฮสต์ — กำลังเชื่อมต่อใหม่...');this.retry()}}};c.on('close',cl);c.on('error',cl)},
+ retry(){clearTimeout(this.rt);this.rt=setTimeout(()=>{if(this.left||this.conn||!this.peer)return;try{if(this.peer.disconnected)this.peer.reconnect()}catch(e){}this.connect()},3000)},
+ cliMsg(d){if(!d||typeof d!=='object')return;
+  if(d.t==='welcome'){App.setNet('');store.set('cq_client',{code:this.code,name:this.name});if(this.pend){this.pend.res();this.pend=null}}
+  else if(d.t==='err'){if(d.fatal){if(this.pend){this.pend.rej(new Error(d.m));this.pend=null}else{toast(d.m,'bad');App.leaveAll()}this.reset()}else{toast(d.m,'bad');App.busy=false;App.render()}}
+  else if(d.t==='lobby')App.onLobby(d.L);else if(d.t==='state')App.onState(d.v)},
+ peerErr(e){if(this.role==='client'){if(e.type==='peer-unavailable'){if(this.pend){this.pend.rej(new Error('ไม่พบห้อง '+this.code+' — ตรวจสอบรหัส หรือโฮสต์อาจออฟไลน์'));this.pend=null}else{App.setNet('ไม่พบโฮสต์ — รอโฮสต์กลับมา กำลังลองใหม่...');this.retry()}}else{App.setNet('เครือข่ายมีปัญหา กำลังลองใหม่...');this.retry()}}else toast('เครือข่าย: '+(e.type||e.message),'bad')},
+ act(hi,id,pos,tid){if(this.role==='host'){const r=Engine.play(this.st,0,hi,id,pos,tid,null);if(r.err){toast(r.err,'bad');App.busy=false;App.render()}else this.push()}
+  else if(this.conn&&this.conn.open)this.conn.send({t:'play',hi,id,pos,tid});else{toast('ยังไม่ได้เชื่อมต่อกับโฮสต์','bad');App.busy=false;App.render()}}};
+const netErr=e=>({'browser-incompatible':'เบราว์เซอร์นี้ไม่รองรับ WebRTC','network':'เชื่อมต่อเซิร์ฟเวอร์จับคู่ไม่ได้','server-error':'เซิร์ฟเวอร์จับคู่ขัดข้อง','socket-error':'เชื่อมต่อเซิร์ฟเวอร์จับคู่ไม่ได้','unavailable-id':'รหัสห้องนี้ยังถูกใช้งานอยู่ ลองใหม่ภายหลัง'})[e&&e.type]||(e&&e.message)||'เกิดข้อผิดพลาดทางเครือข่าย';
+
+/* ================= 8) RENDERING HELPERS ================= */
+let TICKS='';for(let i=0;i<12;i++){const a=i*Math.PI/6;TICKS+=`<line x1="${60+40*Math.cos(a)}" y1="${60+40*Math.sin(a)}" x2="${60+46*Math.cos(a)}" y2="${60+46*Math.sin(a)}" stroke="#e2bf72" stroke-width="${i%3?1.5:3}"/>`}
+const LOGO=`<svg viewBox="0 0 120 120"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4cf"/><stop offset=".5" stop-color="#e2bf72"/><stop offset="1" stop-color="#8a5a1a"/></linearGradient></defs><circle cx="60" cy="60" r="55" fill="#0d1433" stroke="url(#lg)" stroke-width="4"/><circle cx="60" cy="60" r="35" fill="none" stroke="#5fe0d0" stroke-opacity=".6" stroke-dasharray="3 4"/>${TICKS}<path d="M44 32h32M44 88h32M47 33c0 17 26 17 26 27s-26 10-26 27M73 33c0 17-26 17-26 27s26 10 26 27" fill="none" stroke="url(#lg)" stroke-width="4" stroke-linecap="round"/><path d="M52 41h16l-8 13z" fill="#5fe0d0"/><path d="M50 85l10-9 10 9z" fill="#e2bf72"/><circle cx="60" cy="60" r="3" fill="#fff"/></svg>`;
+function art(e){let s=0;for(const ch of e.id)s=(s*31+ch.charCodeAt(0))%233280;const r=()=>(s=(s*9301+49297)%233280)/233280;
+ let o=`<svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g${e.id}" cx="50%" cy="58%" r="55%"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="100" height="80" fill="url(#g${e.id})"/>`;
+ const rot=r()*30;for(let i=0;i<12;i++){const a=(i*30+rot)*Math.PI/180;o+=`<line x1="50" y1="46" x2="${50+90*Math.cos(a)}" y2="${46+90*Math.sin(a)}" stroke="#ffe7a8" stroke-opacity=".13" stroke-width="5"/>`}
+ o+=`<circle cx="50" cy="46" r="24" fill="none" stroke="#f3d58a" stroke-opacity=".4" stroke-dasharray="2 3"/><circle cx="50" cy="46" r="32" fill="none" stroke="#f3d58a" stroke-opacity=".2"/>`;
+ for(let i=0;i<9;i++)o+=`<circle cx="${r()*100}" cy="${r()*35}" r="${.5+r()}" fill="#fff" opacity="${.3+r()*.5}"/>`;
+ return o+`<path d="M0 80V${62+r()*6}Q25 ${50+r()*8} 50 ${60+r()*4}T100 ${56+r()*6}V80Z" fill="#000" opacity=".35"/></svg>`}
+function yrs(y,c){return{b:String(Math.abs(y)),i:(c&&c!=='e'?'≈ ':'')+(y<0?'ปีก่อน ค.ศ.':'ค.ศ.')}}
+function cardEl(id,y,cls){const e=BY[id],c=CATS[e.cat],t=y==null?null:yrs(y,e.conf);
+ return h('div',{class:'card '+(cls||''),style:`--c1:${c.c1};--c2:${c.c2}`,'data-id':id,title:e.th},
+  h('div',{class:'art'},svgEl(art(e)),h('div',{class:'emo'},e.emo),h('div',{class:'cico',title:c.n},c.i)),
+  h('div',{class:'body'},h('div',{class:'ttl'},e.th),h('div',{class:'en'},e.en),h('div',{class:'dv'}),y==null?h('div',{class:'date hid'},'✦ ? ? ? ✦'):h('div',{class:'date shown'},h('b',null,t.b),h('i',null,t.i))),
+  h('div',{class:'shine'}))}
+function confetti(){const cs=['#e2bf72','#5fe0d0','#ff7aa8','#9aa6ff','#fff'];for(let i=0;i<90;i++){const d=h('div',{class:'conf',style:`left:${Math.random()*100}vw;background:${cs[i%5]};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*.8}s`});document.body.append(d);setTimeout(()=>d.remove(),5500)}}
+const DIFF={easy:'ง่าย',normal:'ปกติ',hard:'ยาก'};
+function rulesList(s){const L=['เริ่มเกม: วางการ์ดตั้งต้น 1 ใบที่เปิดปีไว้บนเส้นเวลา ทุกคนได้การ์ด '+s.hand+' ใบที่ซ่อนปี','ในตาของคุณ: เลือกการ์ด 1 ใบ วางในตำแหน่งที่คิดว่าถูกตามลำดับเวลา (หน้าสุด ระหว่าง หรือท้ายสุด) แล้วกดยืนยัน','ระบบเปิดเผยปีจริง ถ้าลำดับถูก การ์ดจะอยู่บนเส้นเวลาถาวร','เหตุการณ์ปีเดียวกัน: วางก่อนหรือหลังกันก็ถือว่าถูก ไม่มีการลงโทษ','การ์ด "ราว" (ปีโดยประมาณ/ตามธรรมเนียม) ใช้ปีตัวแทนที่นิยมอ้างอิงในการเทียบลำดับ','ผลัดกันเล่นตามลำดับที่นั่ง (ตามเข็มนาฬิกา)'];
+ if(s.rules==='classic')L.push('วางผิด: การ์ดใบนั้นถูกนำออก และต้องจั่วการ์ดใหม่ 1 ใบแทน','ชนะ: คนแรกที่วางการ์ดในมือหมด — เล่นให้ครบรอบก่อนเพื่อความยุติธรรม ถ้าหมดมือพร้อมกันหลายคน จะจั่วคนละ 1 ใบเพื่อดวลรอบตัดสิน','ถ้ากองการ์ดหมด: จบเมื่อครบรอบ ผู้ที่เหลือการ์ดน้อยที่สุดชนะ');
+ else L.push('วางถูก: +10 คะแนน','วางผิด: '+(s.penalty==='minus'?'−5 คะแนน':'ไม่ได้คะแนน')+' และการ์ดถูกนำออก','หลังเล่นทุกครั้งจั่วเติมมือให้ครบ '+s.hand+' ใบ','จบเกมเมื่อครบ '+s.rounds+' รอบ หรือกองการ์ดหมด — คะแนนสูงสุดชนะ (เสมอกันตัดสินที่จำนวนครั้งที่วางถูก)');
+ if(s.learn)L.push('โหมดเรียนรู้: แสดงบริบททางประวัติศาสตร์แบบละเอียดหลังเปิดเผยปี');return L}
+const ruleName=s=>s.rules==='classic'?'โหมดคลาสสิก':'ท้าทายคะแนน';
+
+/* ================= 9) APP / UI ================= */
+const App={scr:'menu',gm:null,s:Object.assign(clone(DEF),store.get('cq_set',{})),n:3,name:store.get('cq_name',''),v:null,st:null,sel:null,pend:null,pendT:0,sheet:null,seen:0,busy:false,lob:null,net:'',seat:0,botT:null,joinCode:'',dragT:0,won:null,scrollTo:null,bannerT:null,fast:store.get('cq_fast',false),
+ go(s){this.scr=s;closeM();this.render()},
+ saveSet(){store.set('cq_set',this.s)},
+ render(){const a=$('#app');const tw=$('.tlw'),hw=$('.hand'),sx=tw?tw.scrollLeft:0,hx=hw?hw.scrollLeft:0;a.textContent='';
+  try{let el;if(this.scr==='game'&&this.v&&this.v.over&&!this.sheet)el=this.victory();else{const f=this[this.scr];el=(typeof f==='function'?f:this.menu).call(this)}a.append(el);
+   if(this.scr!=='game'||(this.v&&this.v.over&&!this.sheet))a.append(h('div',{class:'abar'},this.aud()))}
+  catch(e){console.error(e);a.append(h('div',{class:'screen'},h('div',{class:'panel'},h('h3',null,'เกิดข้อผิดพลาดในการแสดงผล'),h('p',{class:'mut'},String(e.message||e)),h('button',{class:'btn gold',style:'margin-top:10px',onclick:()=>this.leaveAll()},'กลับเมนูหลัก'))))}
+  const t2=$('.tlw'),h2=$('.hand');if(t2)t2.scrollLeft=sx;if(h2)h2.scrollLeft=hx;
+  if(this.scrollTo){const c=document.querySelector(`.tl .card[data-id="${this.scrollTo}"]`);if(c)c.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});this.scrollTo=null}
+  this.maybeBanner();this.tick()},
+ aud(){return[h('button',{class:'ib'+(Snd.mus?'':' off'),title:'เพลงประกอบ',onclick:()=>Snd.togM()},'🎵'),h('button',{class:'ib'+(Snd.sfx?'':' off'),title:'เสียงเอฟเฟกต์',onclick:()=>Snd.togS()},'🔊')]},
+ logo(){return h('div',{class:'logo'},h('div',{class:'emb'},svgEl(LOGO)),h('div',{class:'l1'},'CHRONO QUEST'),h('div',{class:'l2'},'THE RACE THROUGH TIME'),h('div',{class:'l3'},'ศึกพิชิตเส้นเวลา'))},
+ menu(){const sv=store.get('cq_solo',null),hs=store.get('cq_host',null),cl=store.get('cq_client',null),pick=shuffle(DB.slice()).slice(0,2);
+  return h('div',{class:'screen'},this.logo(),h('p',{class:'tag'},'ออกเดินทางข้ามกาลเวลา วางเหตุการณ์สำคัญของมนุษยชาติให้ถูกลำดับ ก่อนคู่แข่งจะพิชิตเส้นเวลาได้ก่อนคุณ'),
+   h('div',{class:'show'},cardEl(pick[0].id,null),cardEl(pick[1].id,pick[1].y),h('div',{class:'cback'})),
+   h('div',{class:'mbtns'},h('button',{class:'btn gold big',onclick:()=>this.go('mode')},'⏳ เริ่มการเดินทาง'),
+    sv&&h('button',{class:'btn',onclick:()=>this.resumeSolo(sv)},'▶ เล่นเกมเดี่ยวที่บันทึกไว้ต่อ'),
+    hs&&h('div',{class:'row',style:'justify-content:center'},h('button',{class:'btn',onclick:()=>this.doHost(hs)},'🌐 เปิดห้อง '+hs.code+' ต่อ (โฮสต์)'),h('button',{class:'btn sm',title:'ลบห้องที่บันทึก',onclick:()=>{store.del('cq_host');this.render()}},'🗑')),
+    cl&&h('button',{class:'btn',onclick:()=>{this.name=cl.name;this.doJoin(cl.code)}},'🔁 กลับเข้าห้อง '+cl.code+' ในชื่อ '+cl.name),
+    h('button',{class:'btn',onclick:()=>this.howTo()},'📖 วิธีเล่น'),h('button',{class:'btn',onclick:()=>this.tests()},'🧪 ตรวจสอบระบบ')),
+   h('div',{class:'note',style:'text-align:center'},`คลังเหตุการณ์ ${DB.length} ใบ • ${CATKEYS.length} หมวด • เกมต้นฉบับ ไม่เกี่ยวข้องกับเกมเชิงพาณิชย์ใด`))},
+ howTo(){modal(h('h3',null,'📖 วิธีเล่น CHRONO QUEST'),h('p',{class:'mut'},'การ์ดแต่ละใบคือเหตุการณ์ประวัติศาสตร์ที่ซ่อนปีไว้ จงวางให้ถูกลำดับบนเส้นเวลา'),h('h4',{style:'margin-top:10px'},'กติกาตามการตั้งค่าปัจจุบัน ('+ruleName(this.s)+')'),h('ul',{class:'rules'},rulesList(this.s).map(x=>h('li',null,x))),
+  h('h4',null,'การควบคุม'),h('ul',{class:'rules'},h('li',null,'แตะการ์ดในมือ → แตะช่อง ✚ บนเส้นเวลา → ปรับด้วย ◀ ▶ → กด "✔ ยืนยันตำแหน่ง" หรือแตะการ์ดตัวอย่างซ้ำ'),h('li',null,'หรือลากการ์ดขึ้นไปวางบนช่อง ✚ แล้วกดยืนยัน'),h('li',null,'คีย์บอร์ด: 1–9 เลือกการ์ด • ← → เลื่อนตำแหน่ง • Enter ยืนยัน • Esc ยกเลิก')),h('div',{class:'cta'},h('button',{class:'btn gold',onclick:closeM},'เข้าใจแล้ว')))},
+ mode(){return h('div',{class:'screen'},h('div',{class:'wrap'},h('div',{class:'row'},h('button',{class:'ib',onclick:()=>this.go('menu')},'←'),h('h2',null,'เลือกโหมดการเล่น')),
+  h('div',{class:'modes'},h('button',{class:'mode',onclick:()=>{this.gm='solo';this.go('setup')}},h('div',{class:'mi'},'🤖'),h('h3',null,'เดี่ยว / ปะทะบอท'),h('ul',null,h('li',null,'คุณ 1 คน ปะทะบอท 1–5 ตัว'),h('li',null,'ระดับ ง่าย / ปกติ / ยาก'),h('li',null,'เล่นออฟไลน์ได้ บันทึกเกมอัตโนมัติ'))),
+   h('button',{class:'mode',onclick:()=>{this.gm='online';this.go('online')}},h('div',{class:'mi'},'🌐'),h('h3',null,'ออนไลน์ P2P ของจริง'),h('ul',null,h('li',null,'2–6 คน ผ่านรหัสห้อง 5 ตัว'),h('li',null,'ลิงก์เชิญ • กลับเข้าห้องได้เมื่อหลุด'),h('li',null,'โฮสต์ตรวจสอบทุกการวางการ์ด'))))))},
+ settings(s,ed,ch,n){const set=(k,v)=>{if(!ed)return;s[k]=v;Snd.play('click');ch()},P=(l,on,f)=>h('button',{class:'pill'+(on?' on':''),onclick:f},l),pool=Engine.pool(s).length,need=Engine.need(s,n);
+  return h('div',{class:'panel'+(ed?'':' ro')},
+   h('div',{class:'sec'},h('h4',null,'📜 รูปแบบกติกา'),h('div',{class:'rsg'},
+    h('button',{class:'rs'+(s.rules==='classic'?' on':''),onclick:()=>set('rules','classic')},h('b',null,'🏛️ โหมดคลาสสิก'),h('span',null,'วางถูก การ์ดอยู่บนเส้นเวลา • วางผิด ทิ้งแล้วจั่วใหม่ 1 ใบ • ใครวางการ์ดในมือหมดก่อนชนะ')),
+    h('button',{class:'rs'+(s.rules==='score'?' on':''),onclick:()=>set('rules','score')},h('b',null,'🏆 ท้าทายคะแนน'),h('span',null,'วางถูก +10 • วางผิดไม่ได้คะแนนและรับโทษที่เลือก • จบเมื่อครบรอบหรือกองหมด คะแนนสูงสุดชนะ')))),
+   h('div',{class:'sec'},h('h4',null,'🃏 การ์ดในมือต่อคน'),h('div',{class:'pills'},[3,4,5,6,7].map(k=>P(k+' ใบ',s.hand===k,()=>set('hand',k))))),
+   s.rules==='score'&&h('div',{class:'sec'},h('h4',null,'🔁 จำนวนรอบ'),h('div',{class:'pills'},[5,8,10,12,15].map(k=>P(k+' รอบ',s.rounds===k,()=>set('rounds',k)))),
+    h('h4',{style:'margin-top:10px'},'⚠️ โทษเมื่อวางผิด'),h('div',{class:'pills'},P('ไม่ได้คะแนน',s.penalty==='none',()=>set('penalty','none')),P('−5 คะแนน',s.penalty==='minus',()=>set('penalty','minus')))),
+   h('div',{class:'sec'},h('h4',null,'🗂️ หมวดประวัติศาสตร์'),h('div',{class:'pills'},CATKEYS.filter(c=>c!=='th').map(c=>P(CATS[c].i+' '+CATS[c].n,s.cats.includes(c),()=>set('cats',s.cats.includes(c)?s.cats.filter(x=>x!==c):s.cats.concat(c)))))),
+   [['thai','🐘 รวมประวัติศาสตร์ไทยและอาเซียน','เหตุการณ์จากสยาม/ไทยและเพื่อนบ้านอาเซียน'],['modern','🏙️ รวมเหตุการณ์สมัยใหม่','เหตุการณ์ตั้งแต่ ค.ศ. 1900 เป็นต้นไป'],['approx','≈ รวมการ์ดปีโดยประมาณ','เหตุการณ์ที่ใช้ปีตัวแทนหรือปีตามธรรมเนียม'],['learn','🎓 โหมดเรียนรู้','แสดงบริบทประวัติศาสตร์ละเอียดหลังเปิดเผยปี']].map(([k,t,d])=>h('label',{class:'tog'},h('input',{type:'checkbox',checked:!!s[k],disabled:!ed,onchange:e=>set(k,e.target.checked)}),h('div',null,t,h('small',null,d)))),
+   h('div',{class:'pool'+(pool<need?' bad':''),style:'margin-top:10px'},`การ์ดที่ใช้ได้ ${pool} ใบ • ต้องการอย่างน้อย ${need} ใบ`+(pool<need?' — ไม่พอ กรุณาเลือกหมวดเพิ่ม':' ✓')))},
+ nameField(){return h('label',{class:'field'},'ชื่อของคุณ',h('input',{maxlength:16,value:this.name,placeholder:'เช่น นักเดินทางกาลเวลา',oninput:e=>{this.name=e.target.value;store.set('cq_name',this.name)}}))},
+ setup(){const s=this.s,ch=()=>{this.saveSet();this.render()},ok=Engine.pool(s).length>=Engine.need(s,this.n);
+  return h('div',{class:'screen'},h('div',{class:'wrap'},h('div',{class:'row'},h('button',{class:'ib',onclick:()=>this.go('mode')},'←'),h('h2',null,'ตั้งค่าเกมเดี่ยว')),
+   h('div',{class:'grid2'},h('div',{class:'panel'},this.nameField(),h('h4',null,'👥 จำนวนผู้เล่นทั้งหมด (คุณ + บอท)'),h('div',{class:'pills'},[2,3,4,5,6].map(k=>h('button',{class:'pill'+(this.n===k?' on':''),onclick:()=>{this.n=k;this.render()}},k+' คน'))),
+    h('h4',{style:'margin-top:12px'},'🤖 ความเก่งของบอท'),h('div',{class:'pills'},['easy','normal','hard'].map(k=>h('button',{class:'pill'+(s.diff===k?' on':''),onclick:()=>{s.diff=k;ch()}},DIFF[k]))),
+    h('p',{class:'mut',style:'margin-top:8px'},{easy:'ง่าย: รู้ประวัติศาสตร์คร่าว ๆ พลาดบ่อย',normal:'ปกติ: ประมาณปีได้สมเหตุสมผล',hard:'ยาก: ความรู้แม่น ประมาณปีได้ใกล้เคียงมาก'}[s.diff]),
+    h('p',{class:'note'},'บอทไม่เห็นคำตอบ — ตัดสินใจจาก "ความจำจำลอง" ที่คลาดเคลื่อนตามระดับ และเห็นเฉพาะปีที่เปิดเผยแล้วบนเส้นเวลา')),
+    this.settings(s,true,ch,this.n)),
+   h('div',{class:'cta'},h('button',{class:'btn gold big',disabled:!ok,onclick:()=>this.confirmStart(()=>this.startSolo(),this.s)},ok?'ถัดไป: ทบทวนกติกา →':'การ์ดไม่พอ — เลือกหมวดเพิ่ม'))))},
+ confirmStart(fn,s){modal(h('h3',null,'📜 กติกาเกมนี้: '+ruleName(s)),h('ul',{class:'rules'},rulesList(s).map(x=>h('li',null,x))),h('div',{class:'cta',style:'margin-top:12px'},h('button',{class:'btn',onclick:closeM},'กลับไปแก้ไข'),h('button',{class:'btn gold',onclick:()=>{closeM();fn()}},'⏳ เริ่มเกม!')))},
+ startSolo(){const nm=(this.name||'').trim()||'ผู้เล่น',bn=['ไฮพาเทีย','เจิ้งเหอ','ดาวินชี','อิบน์ ซีนา','มารี กูรี'],pl=[{name:nm}];for(let i=1;i<this.n;i++)pl.push({name:bn[i-1],bot:true,diff:this.s.diff});
+  let st;try{st=Engine.create(clone(this.s),pl)}catch(e){return toast(e.message,'bad')}clearTimeout(this.botT);this.botT=null;this.st=st;this.gm='solo';this.v=null;this.pushSolo()},
+ resumeSolo(st){if(!st||!st.players){store.del('cq_solo');return this.render()}this.st=st;this.gm='solo';this.v=null;this.pushSolo()},
+ pushSolo(){const st=this.st;if(st.over)store.del('cq_solo');else store.set('cq_solo',st);this.onState(Engine.view(st,0))},
+ online(){const hs=store.get('cq_host',null);return h('div',{class:'screen'},h('div',{class:'wrap'},h('div',{class:'row'},h('button',{class:'ib',onclick:()=>this.go('mode')},'←'),h('h2',null,'เล่นออนไลน์ P2P')),
+  h('div',{class:'panel'},this.nameField()),
+  h('div',{class:'grid2'},h('div',{class:'panel'},h('h3',null,'🏰 สร้างห้องใหม่'),h('p',{class:'mut'},'คุณเป็นโฮสต์ ระบบสร้างรหัสห้อง 5 ตัวให้เพื่อนเข้าร่วม และตั้งค่าเกมได้ในห้องรอ'),h('div',{class:'cta',style:'margin-top:10px'},h('button',{class:'btn gold',onclick:()=>this.doHost(null)},'สร้างห้อง')),hs&&h('p',{class:'note',style:'margin-top:8px'},'มีห้องที่บันทึกไว้: '+hs.code+' — เปิดต่อได้จากเมนูหลัก')),
+   h('div',{class:'panel'},h('h3',null,'🚪 เข้าร่วมห้อง'),h('label',{class:'field'},'รหัสห้อง 5 ตัว',h('input',{class:'codein',maxlength:5,value:this.joinCode,oninput:e=>{this.joinCode=e.target.value.toUpperCase()}})),h('div',{class:'cta'},h('button',{class:'btn gold',onclick:()=>this.doJoin(this.joinCode)},'เข้าร่วม')),h('p',{class:'note'},'หลุดจากเกม? ใส่ชื่อเดิมและรหัสห้องเดิมเพื่อกลับเข้าที่นั่งเดิม'))),
+  h('div',{class:'panel note'},'ℹ️ การเชื่อมต่อ: ใช้ไลบรารี PeerJS (โหลดจาก unpkg/jsDelivr) และเซิร์ฟเวอร์จับคู่สาธารณะฟรี 0.peerjs.com เพื่อเริ่มต้นเชื่อมต่อเท่านั้น จากนั้นข้อมูลเกมส่งตรงระหว่างผู้เล่นผ่าน WebRTC ไม่มีรหัสลับใด ๆ ในไฟล์นี้ เครือข่ายบางแห่ง (เช่นองค์กร/มือถือบางเครือข่าย) อาจบล็อกการเชื่อมต่อ • ปีของการ์ดที่ยังไม่เปิดจะไม่ถูกส่งผ่านเครือข่าย แต่ข้อมูลการ์ดฝังอยู่ในไฟล์ จึงไม่อาจกันผู้ที่เปิดเครื่องมือนักพัฒนาได้ทั้งหมด')))},
+ async doHost(saved){const nm=saved?saved.name:(this.name||'').trim();if(!nm)return toast('กรุณาใส่ชื่อก่อน','bad');const done=busy(saved?'กำลังเปิดห้อง '+saved.code+' อีกครั้ง...':'กำลังสร้างห้อง...');
+  try{this.gm='online';this.v=null;await Net.host(nm,saved)}catch(e){Net.reset();this.gm=null;toast('สร้างห้องไม่สำเร็จ: '+netErr(e),'bad')}finally{done()}},
+ async doJoin(code){code=String(code||'').trim().toUpperCase();const nm=(this.name||'').trim();if(!nm)return toast('กรุณาใส่ชื่อก่อน','bad');if(!/^[A-Z0-9]{5}$/.test(code))return toast('รหัสห้องต้องเป็นตัวอักษร/ตัวเลข 5 ตัว','bad');
+  const done=busy('กำลังเชื่อมต่อห้อง '+code+'...');try{this.gm='online';this.v=null;await Net.join(code,nm)}catch(e){Net.reset();this.gm=null;toast('เข้าห้องไม่สำเร็จ: '+netErr(e),'bad');if(this.scr!=='online')this.go('online')}finally{done()}},
+ onLobby(L){this.lob=L;this.v=null;this.sheet=null;this.scr='lobby';closeM();this.render()},
+ lobby(){const L=this.lob,host=Net.role==='host';if(!L)return this.menu();const myName=Net.name;
+  const pool=Engine.pool(L.s).length,ok=L.seats.length>=2&&pool>=Engine.need(L.s,L.seats.length);
+  return h('div',{class:'screen'},h('div',{class:'wrap'},this.net&&h('div',{class:'nst'},this.net),h('div',{class:'row'},h('button',{class:'ib',onclick:()=>this.exit()},'←'),h('h2',null,'ห้องรอผู้เล่น')),
+   h('div',{class:'panel',style:'text-align:center'},h('div',{class:'mut'},'รหัสห้อง'),h('div',{class:'rcode'},L.code),h('div',{class:'row',style:'justify-content:center;margin-top:8px'},h('button',{class:'btn sm',onclick:()=>copyTxt(L.code)},'📋 คัดลอกรหัส'),!isFile()&&h('button',{class:'btn sm',onclick:()=>copyTxt(invite(L.code))},'🔗 คัดลอกลิงก์เชิญ')),
+    isFile()&&h('p',{class:'note',style:'margin-top:6px'},'เปิดไฟล์จากเครื่อง ลิงก์เชิญจึงใช้ไม่ได้ — ให้เพื่อนเปิดไฟล์เกมแล้วใส่รหัสห้องนี้')),
+   h('div',{class:'panel'},h('h4',null,`👥 ผู้เล่น ${L.seats.length}/${L.max}`),h('div',{class:'seats'},Array.from({length:L.max},(_,i)=>{const s=L.seats[i];if(!s)return h('div',{class:'seat empty',style:'--pc:#555'},'ว่าง');
+     return h('div',{class:'seat',style:'--pc:'+COLORS[i]},h('span',null,(i===0?'👑 ':'')+s.name+(s.name===myName?' (คุณ)':'')),h('span',null,s.conn?'🟢':'🔴',host&&i>0&&!s.conn&&h('button',{class:'btn sm',style:'margin-left:4px;padding:2px 7px',onclick:()=>Net.kick(i)},'✖')))})),
+    host&&h('div',{style:'margin-top:10px'},h('h4',null,'จำนวนที่นั่งสูงสุด'),h('div',{class:'pills'},[2,3,4,5,6].map(k=>h('button',{class:'pill'+(L.max===k?' on':''),disabled:k<L.seats.length,onclick:()=>{Net.L.max=k;Net.push()}},k+' คน'))))),
+   host?this.settings(Net.L.s,true,()=>{this.s=clone(Net.L.s);this.saveSet();Net.push()},L.seats.length):h('div',null,h('p',{class:'mut',style:'margin-bottom:6px'},'การตั้งค่าโดยโฮสต์ (ซิงก์อัตโนมัติ):'),this.settings(clone(L.s),false,()=>{},L.seats.length)),
+   h('div',{class:'cta'},host?h('button',{class:'btn gold big',disabled:!ok,onclick:()=>this.confirmStart(()=>Net.start(),Net.L.s)},L.seats.length<2?'รอผู้เล่นอย่างน้อย 2 คน...':ok?'⏳ เริ่มเกม':'การ์ดไม่พอ — เลือกหมวดเพิ่ม'):h('p',{class:'hint g'},'รอโฮสต์เริ่มเกม',h('span',{class:'dots'})))))},
+ setNet(m){this.net=m;const e=$('.nst');if(e&&m)e.textContent=m;else this.render()},
+ autoMs(){return this.fast?2000:4500},
+ onState(v){const fresh=!this.v||this.v.gid!==v.gid,pt=this.v&&this.v.turnId;
+  if(fresh){this.seen=v.last?v.last.seq:0;this.sel=this.pend=null;this.sheet=null;this.won=null;this.busy=false;closeM()}
+  this.v=v;this.seat=v.seat;if(!fresh&&v.turnId!==pt){this.busy=false;this.sel=null;this.pend=null}
+  if(v.last&&v.last.seq>this.seen){this.seen=v.last.seq;const L=v.last;this.sheet={L,auto:L.p!==v.seat&&!v.s.learn};this.scrollTo=L.ok?L.id:null;Snd.play('reveal');setTimeout(()=>Snd.play(L.ok?'ok':'bad'),450);
+   if(this.sheet.auto)setTimeout(()=>{if(this.sheet&&this.sheet.L.seq===L.seq&&this.sheet.auto)this.closeSheet()},this.autoMs())}
+  this.scr='game';this.render()},
+ closeSheet(){if(!this.sheet)return;this.sheet=null;this.render()},
+ myTurn(){const v=this.v;return!!(v&&!v.over&&v.cur===v.seat)},
+ maybeBanner(){const v=this.v;if(this.scr!=='game'||!v||!this.myTurn()||this.sheet||this.bannerT===v.gid+':'+v.turnId)return;this.bannerT=v.gid+':'+v.turnId;const b=h('div',{class:'banner'},'✨ ตาของคุณ!');document.body.append(b);Snd.play('turn');setTimeout(()=>b.remove(),1700)},
+ tick(){const st=this.st;if(this.gm!=='solo'||this.scr!=='game'||!st||st.over||this.sheet||!st.players[st.cur].bot||this.botT)return;
+  this.botT=setTimeout(()=>{this.botT=null;if(this.gm!=='solo'||this.st!==st||st.over||this.sheet||!st.players[st.cur].bot||this.scr!=='game')return;
+   if(document.querySelector('.modal'))return this.tick();/* pause bots while a dialog is open */
+   const p=st.cur,c=AI.choose(st,p);Snd.play('place');Engine.play(st,p,c.hi,c.id,c.pos,st.turnId,c.g);this.pushSolo()},this.fast?500:1300)},
+ select(i,force){if(!this.myTurn())return toast('ยังไม่ถึงตาของคุณ');if(this.busy)return;if(this.sel===i&&!force){this.sel=null;this.pend=null}else{this.sel=i;if(!force)this.pend=null}Snd.play('sel');this.render();const c=document.querySelectorAll('.hand .hc')[i];if(c)c.scrollIntoView({inline:'nearest',block:'nearest'})},
+ preview(p){if(this.sel==null||!this.myTurn()||this.busy)return;this.pend=p;this.pendT=Date.now();Snd.play('click');this.render();const g=$('.tl .gbtn');if(g)g.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})},
+ moveP(d){if(this.pend==null)return;this.preview(Math.max(0,Math.min(this.v.timeline.length,this.pend+d)))},
+ cancel(){this.sel=null;this.pend=null;this.render()},
+ commit(){const v=this.v;if(this.busy||this.sel==null||this.pend==null||!this.myTurn())return;const id=v.hand[this.sel];if(!id)return;this.busy=true;Snd.play('place');
+  if(this.gm==='solo'){const r=Engine.play(this.st,0,this.sel,id,this.pend,v.turnId,null);if(r.err){toast(r.err,'bad');this.busy=false;return this.render()}this.pushSolo()}else{this.render();Net.act(this.sel,id,this.pend,v.turnId)}},
+ leaveAll(){clearTimeout(this.botT);this.botT=null;if(this.gm==='online')Net.reset();this.gm=null;this.v=null;this.st=null;this.lob=null;this.sheet=null;this.net='';this.sel=this.pend=null;this.busy=false;this.go('menu')},
+ exit(){const m=this.gm==='solo'?(this.st&&!this.st.over?'เกมจะถูกบันทึกไว้ เล่นต่อได้จากเมนูหลัก':'กลับสู่เมนูหลัก'):Net.role==='host'?'ห้องจะปิดชั่วคราว ผู้เล่นอื่นจะรออยู่ คุณเปิดห้องเดิมต่อได้จากเมนูหลัก':'คุณกลับเข้าห้องได้ด้วยชื่อและรหัสห้องเดิม';confirmM('ออกจากเกม?',m,()=>this.leaveAll())},
+ togFast(){this.fast=!this.fast;store.set('cq_fast',this.fast);toast(this.fast?'⏩ โหมดเร็ว: บอทเล่นเร็วขึ้น':'โหมดปกติ');this.render()},
+ board(){const v=this.v,tl=v.timeline,on=this.myTurn()&&this.sel!=null&&!this.busy,L=this.sheet&&this.sheet.L,kids=[h('span',{class:'tle'},'⏪ อดีต')];
+  for(let i=0;i<=tl.length;i++){
+   if(on&&this.pend===i)kids.push(h('button',{class:'gbtn','aria-label':'ยืนยันวางการ์ดตรงนี้',onclick:()=>{if(Date.now()-this.pendT<400)return;this.commit()}},h('span',{class:'gtag'},'✔ แตะยืนยัน'),cardEl(v.hand[this.sel],null,'ghost')));
+   else kids.push(h('button',{class:'slot'+(on?' on':''),'data-pos':i,disabled:!on,'aria-label':'วางตำแหน่งที่ '+(i+1),onclick:()=>this.preview(i)},on?'✚':''));
+   if(i<tl.length){const t=tl[i];let c='';if(L){if(t.id===L.id&&L.ok)c='ok flip';else if((L.before&&L.before.id===t.id)||(L.after&&L.after.id===t.id)||L.ties.some(x=>x.id===t.id))c='hl'}kids.push(cardEl(t.id,t.y,c))}}
+  kids.push(h('span',{class:'tle'},'ปัจจุบัน ⏩'));return h('div',{class:'board'+(tl.length>9?' dense':'')},h('div',{class:'tlw'},h('div',{class:'tl'},kids)))},
+ bindDrag(btn,i){btn.addEventListener('pointerdown',ev=>{if(!this.myTurn()||this.busy)return;const sx=ev.clientX,sy=ev.clientY,id=this.v.hand[i];let dr=null,ov=null;
+  const mv=e=>{if(!dr){const dy=Math.abs(e.clientY-sy);if(dy>12&&dy>Math.abs(e.clientX-sx)){this.select(i,true);dr=cardEl(id,null,'drag');document.body.append(dr)}else return}
+   e.preventDefault();dr.style.left=e.clientX+'px';dr.style.top=e.clientY+'px';const t=document.elementFromPoint(e.clientX,e.clientY),s=t&&t.closest('.slot.on');if(ov&&ov!==s)ov.classList.remove('over');ov=s;if(s)s.classList.add('over');
+   const w=$('.tlw');if(w){const r=w.getBoundingClientRect();if(e.clientY>r.top-40&&e.clientY<r.bottom){if(e.clientX<r.left+60)w.scrollLeft-=14;else if(e.clientX>r.right-60)w.scrollLeft+=14}}};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(dr){dr.remove();this.dragT=Date.now();if(ov)this.preview(+ov.dataset.pos)}};
+  addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up)})},
+ game(){const v=this.v;if(!v)return this.menu();const me=v.seat,P=v.players,cur=P[v.cur],sc=v.s.rules==='score',online=this.gm==='online';
+  const totalH=P.reduce((a,p)=>a+p.n,0),prog=sc?Math.min(1,(v.round-1)/v.s.rounds):Math.max(0,Math.min(1,1-totalH/Math.max(1,P.length*v.s.hand)));
+  const top=h('div',{class:'top'},h('div',{class:'brand'},h('div',{class:'mini'},svgEl(LOGO)),h('span',null,'CHRONO QUEST')),online&&h('div',{class:'room',title:'รหัสห้อง'},'🔑 '+Net.code),
+   h('div',{class:'gi'},`${ruleName(v.s)} • รอบ ${v.round}${sc?'/'+v.s.rounds:''}${v.sudden?' ⚡ดวลตัดสิน':''} • กองการ์ด ${v.deck} ใบ`),
+   h('div',{class:'tools'},h('button',{class:'ib',title:'กติกา',onclick:()=>modal(h('h3',null,'📜 '+ruleName(v.s)),h('ul',{class:'rules'},rulesList(v.s).map(x=>h('li',null,x))),h('div',{class:'cta'},h('button',{class:'btn gold',onclick:closeM},'ปิด')))},'📖'),h('button',{class:'ib',title:'ตารางคะแนน',onclick:()=>this.scoreM()},'🏆'),this.gm==='solo'&&h('button',{class:'ib'+(this.fast?' on':''),title:'เร่งความเร็วบอท',onclick:()=>this.togFast()},'⏩'),this.aud(),h('button',{class:'ib',title:'ออก',onclick:()=>this.exit()},'🚪')));
+  const ps=h('div',{class:'ps'},P.map((p,i)=>h('div',{class:'pc'+(i===v.cur&&!v.over?' cur':'')+(online&&!p.conn?' off':''),style:'--pc:'+p.color},h('div',{class:'dot'},p.bot?'🤖':p.name.slice(0,1)),h('div',null,h('div',null,p.name+(i===me?' (คุณ)':'')+(online&&!p.conn?' ⚠️':'')),h('div',{class:'st'},(sc?`${p.score} คะแนน • `:'')+`🃏${p.n} • ✔${p.ok} ✘${p.bad}`),h('div',{class:'pips'},Array.from({length:Math.min(p.n,10)},()=>h('i')))))));
+  const my=this.myTurn(),tl=v.timeline,nb=p=>(p>0?BY[tl[p-1].id].th:'จุดเริ่มต้น')+'  ↔  '+(p<tl.length?BY[tl[p].id].th:'ปลายเส้นเวลา');let act;
+  if(v.over)act=[h('span',{class:'hint'},'เกมจบแล้ว')];
+  else if(!my){act=[h('span',{class:'hint'},cur.bot?h('span',null,`🤖 ${cur.name} กำลังคิด`,h('span',{class:'dots'})):online&&!cur.conn?`⚠️ ${cur.name} หลุดการเชื่อมต่อ — รอกลับเข้าห้อง`:h('span',null,`⏳ รอ ${cur.name} วางการ์ด`,h('span',{class:'dots'})))];if(online&&Net.role==='host'&&!cur.conn)act.push(h('button',{class:'btn sm',onclick:()=>Net.skip()},'⏭ ข้ามตาผู้เล่นที่หลุด'))}
+  else if(this.busy)act=[h('span',{class:'hint g'},'⏳ กำลังเปิดเผยปี',h('span',{class:'dots'}))];
+  else if(this.sel==null)act=[h('span',{class:'hint g'},'✨ ตาของคุณ! เลือกการ์ดในมือ แล้วแตะช่อง ✚ หรือลากการ์ดขึ้นไปวาง')];
+  else if(this.pend==null)act=[h('span',{class:'hint g'},'👆 แตะช่อง ✚ บนเส้นเวลาเพื่อเลือกตำแหน่ง'),h('button',{class:'btn sm',onclick:()=>this.cancel()},'✖ ยกเลิก')];
+  else act=[h('span',{class:'nb'},'📍 วางระหว่าง: '+nb(this.pend)),h('button',{class:'btn sm',disabled:this.pend===0,onclick:()=>this.moveP(-1),'aria-label':'เลื่อนซ้าย'},'◀'),h('button',{class:'btn sm',disabled:this.pend===tl.length,onclick:()=>this.moveP(1),'aria-label':'เลื่อนขวา'},'▶'),h('button',{class:'btn gold go',onclick:()=>this.commit()},'✔ ยืนยันตำแหน่ง'),h('button',{class:'btn sm',onclick:()=>this.cancel()},'✖')];
+  const hand=h('div',{class:'hand'},v.hand.length?v.hand.map((id,i)=>{const b=h('button',{class:'hc','aria-label':BY[id].th,onclick:()=>{if(Date.now()-this.dragT<400)return;this.select(i)}},i<9&&h('span',{class:'kn'},i+1),cardEl(id,null,this.sel===i?'sel':''));this.bindDrag(b,i);return b}):h('span',{class:'mut',style:'align-self:center'},'ไม่มีการ์ดในมือ — รอจบรอบ'));
+  return h('div',{class:'game'},top,h('div',{class:'prog'},h('i',{style:`width:${Math.round(prog*100)}%`})),this.net&&online&&h('div',{class:'nst'},this.net),ps,this.board(),h('div',{class:'act'},act),h('div',{class:'hw'},h('div',{class:'hl2'},`🃏 การ์ดในมือของคุณ (${v.hand.length} ใบ) — ปีถูกซ่อนไว้จนกว่าจะวาง`),hand),
+   this.sheet&&h('div',{class:'sheetbg',onclick:()=>this.closeSheet()}),this.sheet&&this.sheetEl(this.sheet))},
+ sheetEl(S){const L=S.L,v=this.v,e=BY[L.id],c=CATS[e.cat],pl=v.players[L.p],nm=x=>`${BY[x.id].th} (${Chrono.fmt(x.y,BY[x.id].conf)})`,why=[];
+  if(L.ties.length)why.push(`เกิดปีเดียวกับ “${L.ties.map(x=>BY[x.id].th).join('”, “')}” — วางก่อนหรือหลังก็ถือว่าถูก`);
+  if(L.before&&L.after)why.push(`อยู่หลัง ${nm(L.before)} และก่อน ${nm(L.after)}`);else if(L.before)why.push(`เกิดหลังทุกเหตุการณ์บนเส้นเวลา (ล่าสุดคือ ${nm(L.before)})`);else if(L.after)why.push(`เกิดก่อนทุกเหตุการณ์บนเส้นเวลา (เร็วที่สุดคือ ${nm(L.after)})`);
+  if(!L.ok)why.push(`ตำแหน่งที่เลือก: ระหว่าง ${L.pb?nm(L.pb):'จุดเริ่มต้น'} กับ ${L.pa?nm(L.pa):'ปลายเส้นเวลา'}`);
+  const learn=v.s.learn;
+  return h('div',{class:'sheet',onclick:ev=>{S.auto=false;const b=ev.currentTarget.querySelector('.autobar');if(b)b.remove()}},
+   S.auto&&h('div',{class:'autobar',style:`animation-duration:${this.autoMs()}ms`}),
+   h('div',{class:'rh '+(L.ok?'good':'bad')},L.ok?'✅ ถูกต้อง!':'❌ ยังไม่ถูก',h('small',null,`${pl.name}${L.p===v.seat?' (คุณ)':''}${v.s.rules==='score'?` • ${L.gained>0?'+':''}${L.gained} คะแนน`:L.ok?' • การ์ดอยู่บนเส้นเวลา':' • ทิ้งการ์ด'+(v.s.rules==='classic'?' และจั่วใหม่ 1 ใบ':'')}`)),
+   h('div',{class:'rm'},cardEl(L.id,L.y,'flip '+(L.ok?'ok':'wrong')),h('div',{class:'ri'},h('div',{class:'ry'},Chrono.fmt(L.y,e.conf)),h('div',{class:'mut'},Chrono.be(L.y)),h('div',{class:'mut',style:'font-style:italic'},e.en),
+    h('span',{class:'badge'},c.i+' '+c.n),h('span',{class:'badge c-'+e.conf},Chrono.conf[e.conf]),h('p',null,e.desc))),
+   h('div',{class:'box'},h('b',null,'🧭 ทำไมจึงอยู่ตรงนี้: '),h('ul',null,why.map(x=>h('li',null,x))),!learn&&L.ctx[0]&&h('div',{class:'mut',style:'margin-top:4px'},'🌍 ช่วงเวลาใกล้เคียงในโลก: '+nm(L.ctx[0]))),
+   L.est!=null&&h('div',{class:'box ai'},`🤖 การประเมินของ AI (ไม่ใช่ข้อเท็จจริง): บอทคาดว่าเหตุการณ์นี้เกิดราว ${Chrono.fmt(L.est)} — ปีที่ถูกต้องตามแหล่งอ้างอิงคือ ${Chrono.fmt(L.y,e.conf)}`),
+   learn&&h('div',{class:'box lr'},h('b',null,'🎓 บริบทเชิงลึก'),h('ul',null,h('li',null,'ยุคสมัย: '+Chrono.era(L.y)),h('li',null,'ความแน่นอนของปี: '+Chrono.confL[e.conf]),L.before&&h('li',null,`ห่างจาก “${BY[L.before.id].th}” ${Chrono.gap(L.y,L.before.y).toLocaleString()} ปี`),L.after&&h('li',null,`ห่างจาก “${BY[L.after.id].th}” ${Chrono.gap(L.y,L.after.y).toLocaleString()} ปี`),L.ctx.length&&h('li',null,'เหตุการณ์ร่วมสมัยในโลก: '+L.ctx.map(nm).join(' • ')))),
+   h('div',{class:'row',style:'justify-content:space-between;margin-top:10px'},h('span',{class:'note'},'📚 อ้างอิง: '+SRC[e.src]),h('button',{class:'btn gold',onclick:e2=>{e2.stopPropagation();this.closeSheet()}},v.over?'ดูผลการแข่งขัน 🏆':'ต่อไป →')))},
+ rank(){const v=this.v,P=v.players.map((p,i)=>Object.assign({i},p));return v.s.rules==='score'?P.sort((a,b)=>b.score-a.score||b.ok-a.ok):P.sort((a,b)=>a.n-b.n||b.ok-a.ok)},
+ table(){const v=this.v,sc=v.s.rules==='score';return h('table',null,h('tr',null,h('th',null,'ผู้เล่น'),h('th',null,'การ์ดเหลือ'),sc&&h('th',null,'คะแนน'),h('th',null,'ถูก'),h('th',null,'ผิด')),this.rank().map(p=>h('tr',null,h('td',null,h('span',{style:`color:${p.color}`},'● '),(v.winners.includes(p.i)&&v.over?'🏆 ':'')+p.name+(p.bot?' 🤖':'')),h('td',null,p.n),sc&&h('td',null,p.score),h('td',null,p.ok),h('td',null,p.bad))))},
+ scoreM(){modal(h('h3',null,'🏆 ตารางคะแนน'),this.table(),h('div',{class:'cta',style:'margin-top:12px'},h('button',{class:'btn gold',onclick:closeM},'ปิด')))},
+ victory(){const v=this.v,ws=v.winners.map(i=>v.players[i].name),meWin=v.winners.includes(v.seat);if(this.won!==v.gid){this.won=v.gid;setTimeout(()=>{Snd.play('win');confetti()},100)}
+  return h('div',{class:'screen'},h('div',{class:'wrap'},h('div',{class:'panel vic'},h('div',{class:'tro'},'🏆'),h('h1',null,meWin?'คุณพิชิตเส้นเวลาได้สำเร็จ!':'การเดินทางสิ้นสุดแล้ว'),h('p',{class:'l3',style:'font-size:1.2rem'},(ws.length>1?'ผู้ชนะร่วม: ':'ผู้ชนะ: ')+ws.join(', ')),h('p',{class:'mut'},ruleName(v.s)+' • '+v.timeline.length+' เหตุการณ์บนเส้นเวลา')),
+   h('div',{class:'panel'},this.table()),h('div',{class:'panel'},h('h4',null,'⏳ เส้นเวลาสุดท้าย'),h('div',{class:'ftl'},v.timeline.map(t=>cardEl(t.id,t.y)))),
+   h('div',{class:'cta'},this.gm==='solo'&&h('button',{class:'btn gold',onclick:()=>this.startSolo()},'🔁 เล่นอีกครั้ง'),this.gm==='online'&&Net.role==='host'&&h('button',{class:'btn gold',onclick:()=>Net.lobbyBack()},'🔁 กลับห้องรอ (เล่นใหม่)'),this.gm==='online'&&Net.role!=='host'&&h('span',{class:'hint'},'รอโฮสต์เริ่มเกมใหม่...'),h('button',{class:'btn',onclick:()=>this.leaveAll()},'🏠 เมนูหลัก'))))},
+ tests(){const d=busy('กำลังทดสอบระบบ...');setTimeout(()=>{let R;try{R=runTests()}catch(e){R=[{n:'ข้อผิดพลาดระหว่างทดสอบ: '+e.message,ok:false,m:''}]}d();const f=R.filter(r=>!r.ok).length;
+  modal(h('h3',null,`🧪 ผลการตรวจสอบ: ผ่าน ${R.length-f}/${R.length}`),h('div',null,R.map(r=>h('div',{class:'t'+(r.ok?'':' f')},(r.ok?'✅ ':'❌ ')+r.n+(r.m?' — '+r.m:'')))),h('div',{class:'cta',style:'margin-top:12px'},h('button',{class:'btn gold',onclick:closeM},'ปิด')))},50)}
+};
+
+/* ================= 10) KEYBOARD CONTROLS ================= */
+document.addEventListener('keydown',e=>{if(App.scr!=='game'||!App.v||document.querySelector('.modal'))return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
+ if(App.sheet){if(e.key==='Enter'||e.key==='Escape'||e.key===' '){e.preventDefault();App.closeSheet()}return}
+ if(!App.myTurn()||App.busy)return;
+ if(/^[1-9]$/.test(e.key)){const i=+e.key-1;if(i<App.v.hand.length)App.select(i)}
+ else if(e.key==='ArrowLeft'&&App.sel!=null){e.preventDefault();App.pend==null?App.preview(App.v.timeline.length):App.moveP(-1)}
+ else if(e.key==='ArrowRight'&&App.sel!=null){e.preventDefault();App.pend==null?App.preview(0):App.moveP(1)}
+ else if(e.key==='Enter'&&App.pend!=null){e.preventDefault();App.commit()}
+ else if(e.key==='Escape'&&App.sel!=null)App.cancel()});
+
+/* ================= 11) TESTS ================= */
+function runTests(){const R=[],T=(n,c,m)=>R.push({n,ok:!!c,m:c?'':(m||'')});
+ const en=new Set(DB.map(e=>e.en.toLowerCase())),tn=new Set(DB.map(e=>e.th)),ids=new Set(DB.map(e=>e.id));
+ T(`ฐานข้อมูลมี ${DB.length} ใบ (≥200)`,DB.length>=200);T('รหัสการ์ดไม่ซ้ำ',ids.size===DB.length);T('ชื่ออังกฤษไม่ซ้ำ',en.size===DB.length,DB.filter((e,i)=>DB.findIndex(x=>x.en.toLowerCase()===e.en.toLowerCase())!==i).map(e=>e.en).join(','));T('ชื่อไทยไม่ซ้ำ',tn.size===DB.length,DB.filter((e,i)=>DB.findIndex(x=>x.th===e.th)!==i).map(e=>e.th).join(','));
+ const bad=DB.filter(e=>e.nf!==8||!CATS[e.cat]||!Number.isInteger(e.y)||e.y===0||e.y>2026||e.y<-20000||!'ead'.includes(e.conf)||!SRC[e.src]||!e.th||!e.desc||!e.emo);
+ T('ข้อมูลทุกใบครบถ้วน ปีถูกรูปแบบ ไม่มีปี 0',!bad.length,bad.map(e=>e.id).join(','));T('ทุกหมวดมีการ์ด',CATKEYS.every(c=>DB.some(e=>e.cat===c)));
+ const I=n=>{const e=DB.find(x=>x.en===n);if(!e)throw new Error('ไม่พบ '+n);return e.id};
+ [['Apollo 11 Moon landing',1969],['Fall of Constantinople',1453],['Founding of Ayutthaya',1351],['Assassination of Julius Caesar',-44],['Founding of Bangkok as capital',1782],['ASEAN founded by the Bangkok Declaration',1967]].forEach(([n,y])=>T('ตรวจปีอ้างอิง: '+n,BY[I(n)].y===y));
+ T('BCE/CE: 1 ปีก่อน ค.ศ. ติดกับ ค.ศ. 1 (ไม่มีปี 0)',key(1)-key(-1)===1);T('44 ปีก่อน ค.ศ. มาก่อน ค.ศ. 79',key(-44)<key(79));T('3200 ปีก่อน ค.ศ. มาก่อน 1754 ปีก่อน ค.ศ.',key(-3200)<key(-1754));T('แปลง พ.ศ.: ค.ศ. 1782 = พ.ศ. 2325',Chrono.be(1782).includes('2325'));
+ const mk=(tl,hand,o)=>{const s=Object.assign(clone(DEF),{thai:true,cats:CATKEYS.slice()},o||{},{hand:Math.max(2,hand.length)});const st=Engine.create(s,[{name:'A'},{name:'B'}]);const u=new Set([...tl,...hand]);st.deck=DB.map(e=>e.id).filter(x=>!u.has(x));shuffle(st.deck);st.timeline=tl.slice();st.players[0].hand=hand.slice();st.players[1].hand=[st.deck.pop(),st.deck.pop()];return st};
+ const C=I('Columbus reaches the Americas'),A=I('Apollo 11 Moon landing'),FORD=I('Ford Model T introduced'),TIT=I('Titanic sinks'),CAE=I('Assassination of Julius Caesar'),pl=(st,pos)=>Engine.play(st,0,0,st.players[0].hand[0],pos,st.turnId,null);
+ let st=mk([C,A],[CAE]);pl(st,0);T('วางถูกที่ต้นเส้นเวลา',st.last.ok&&st.timeline[0]===CAE);
+ st=mk([C,A],[FORD]);pl(st,1);T('วางถูกตรงกลาง',st.last.ok);
+ st=mk([C,A],[I('ChatGPT released to the public')]);pl(st,2);T('วางถูกที่ท้ายเส้นเวลา',st.last.ok);
+ st=mk([C,A],[CAE,FORD]);const h0=st.players[0].hand.length;pl(st,2);T('วางผิดถูกตรวจจับ',!st.last.ok&&!st.timeline.includes(CAE));T('คลาสสิก: วางผิดแล้วจั่วแทน (จำนวนในมือเท่าเดิม)',st.players[0].hand.length===h0&&st.discard.length===1);
+ T('หลังวางแล้วเปลี่ยนตาเป็นผู้เล่นถัดไป',st.cur===1);
+ const E=I('Eiffel Tower opened'),V=I('Van Gogh paints The Starry Night');st=mk([E],[V]);pl(st,0);const t1=st.last.ok;st=mk([E],[V]);pl(st,1);T('ปีเดียวกัน: วางก่อนหรือหลังก็ถูก',t1&&st.last.ok);
+ st=mk([I('Death of Alexander the Great'),I('Vesuvius buries Pompeii')],[I('Qin unifies China')]);pl(st,1);T('ลำดับ BCE → CE ถูกต้อง',st.last.ok);
+ st=mk([I('Great Pyramid of Giza completed')],[I('Code of Hammurabi')]);pl(st,1);T('การ์ดปีโดยประมาณเทียบลำดับได้',st.last.ok);
+ st=mk([C],[FORD,TIT]);T('ห้ามเล่นนอกตา',!!Engine.play(st,1,0,null,0,st.turnId).err);T('ห้ามใช้คำสั่งหมดอายุ',!!Engine.play(st,0,0,null,0,st.turnId+5).err);T('ห้ามการ์ดที่ไม่มีในมือ',!!Engine.play(st,0,9,null,0,st.turnId).err&&!!Engine.play(st,0,0,'E999',0,st.turnId).err);T('ห้ามตำแหน่งนอกเส้นเวลา',!!Engine.play(st,0,0,null,5,st.turnId).err);
+ const tid=st.turnId;pl(st,1);T('ห้ามเล่นซ้ำในตาเดิม',!!Engine.play(st,0,0,null,0,tid).err);
+ st=mk([C,A],[FORD,TIT],{rules:'score',penalty:'minus'});pl(st,1);T('ท้าทายคะแนน: ถูก +10 และเติมมือ',st.players[0].score===10&&st.players[0].hand.length===2);
+ Engine.play(st,1,0,st.players[1].hand[0],0,st.turnId);st.players[0].hand[0]=CAE;Engine.play(st,0,0,CAE,st.timeline.length,st.turnId);T('ท้าทายคะแนน: ผิด −5 (โทษที่เลือก)',!st.last.ok&&st.players[0].score===5);
+ st=mk([C,A],[FORD]);st.players[1].hand=[TIT,I('Panama Canal opens')];pl(st,1);Engine.play(st,1,0,TIT,1,st.turnId);T('คลาสสิก: หมดมือคนเดียวเมื่อจบรอบ = ชนะ',st.over&&st.winners.length===1&&st.winners[0]===0);
+ st=mk([C,A],[FORD]);st.players[1].hand=[TIT];pl(st,1);Engine.play(st,1,0,TIT,2,st.turnId);T('หมดมือพร้อมกัน → รอบดวลตัดสิน',!st.over&&st.sudden&&st.players.every(p=>p.hand.length===1));
+ st=mk([C,A],[FORD,TIT]);const vw=Engine.view(st,1),js=JSON.stringify(vw);T('ความเป็นส่วนตัว: มุมมองไม่มีมือคนอื่นและไม่มีกองการ์ด',!st.players[0].hand.some(x=>js.includes('"'+x+'"'))&&typeof vw.deck==='number'&&!vw.players.some(p=>p.hand));
+ T('ความเป็นส่วนตัว: การ์ดในมือไม่ส่งปีไปด้วย',vw.hand.every(x=>typeof x==='string'));
+ const s2=mk([C,A],[FORD,TIT]);pl(s2,1);const hid=new Set([...s2.deck,...s2.players.flatMap(p=>p.hand)]);T('คำอธิบายไม่เผยปีของการ์ดที่ยังซ่อน',s2.last.ctx.every(x=>!hid.has(x.id)));
+ const s1=Object.assign(clone(DEF),{thai:false,approx:false,modern:false});T('ตัวกรอง: ปิดไทย/ประมาณ/สมัยใหม่ทำงาน',Engine.pool(s1).every(e=>e.cat!=='th'&&e.conf==='e'&&e.y<1900));
+ const Lb={max:3,seats:[{name:'H',cid:'h',conn:true},{name:'B',cid:'b',conn:false}]};T('ห้องรอ: กลับเข้าที่นั่งเดิมด้วยชื่อเดิม',Net.seatFor(Lb,null,'B','zz').seat===1);T('ห้องรอ: ผู้เล่นใหม่ได้ที่นั่งถัดไป',Net.seatFor(Lb,null,'C','c').seat===2);T('ห้องเต็มถูกปฏิเสธ',!!Net.seatFor(Lb,null,'D','d').err);
+ const gs=Engine.create(clone(DEF),[{name:'H'},{name:'B'},{name:'C'}]);gs.players[1].conn=false;gs.players[2].cid='c2';T('เกมเริ่มแล้ว: กลับเข้าที่นั่งเดิมได้',Net.seatFor({seats:[]},gs,'B','x').seat===1);T('เกมเริ่มแล้ว: ชื่อใหม่เข้าไม่ได้',!!Net.seatFor({seats:[]},gs,'Z','x').err);T('ชื่อซ้ำที่ออนไลน์อยู่ถูกปฏิเสธ',!!Net.seatFor({seats:[]},gs,'C','other').err);
+ T('หน้าจอทุกหน้าเป็นฟังก์ชัน (ไม่ถูกเขียนทับ)',['menu','mode','setup','online','lobby','game'].every(k=>typeof App[k]==='function'));
+ let ok=0,fails=[],rate={easy:[0,0],normal:[0,0],hard:[0,0]};
+ for(let n=2;n<=6;n++)for(const r of['classic','score'])for(const d of['easy','normal','hard']){const s=Object.assign(clone(DEF),{rules:r,diff:d,hand:n>4?4:5,rounds:6,thai:true});const g=Engine.create(s,Array.from({length:n},(_,i)=>({name:'B'+i,bot:true,diff:d})));let k=0,err=null;
+  while(!g.over&&k++<4000){const c=AI.choose(g,g.cur);const res=Engine.play(g,g.cur,c.hi,c.id,c.pos,g.turnId,c.g);if(res.err){err=res.err;break}}
+  const all=[...g.timeline,...g.discard,...g.deck,...g.players.flatMap(p=>p.hand)];let srt=true;for(let i=1;i<g.timeline.length;i++)if(key(BY[g.timeline[i-1]].y)>key(BY[g.timeline[i]].y))srt=false;
+  rate[d][0]+=g.players.reduce((a,p)=>a+p.ok,0);rate[d][1]+=g.players.reduce((a,p)=>a+p.ok+p.bad,0);
+  if(!err&&g.over&&g.winners.length&&new Set(all).size===all.length&&all.length===Engine.pool(s).length&&srt)ok++;else fails.push(`${n}คน ${r} ${d}${err?' '+err:''}`)}
+ T(`จำลองเกมเต็ม 30 แมตช์ (2–6 คน × 2 กติกา × 3 ระดับ): ผ่าน ${ok}/30`,ok===30,fails.join('; '));
+ const pr=d=>rate[d][0]/Math.max(1,rate[d][1]);T(`ความแม่นบอท: ง่าย ${Math.round(pr('easy')*100)}% / ปกติ ${Math.round(pr('normal')*100)}% / ยาก ${Math.round(pr('hard')*100)}%`,pr('hard')>pr('easy'));
+ return R}
+
+/* ================= 12) BOOT ================= */
+window.addEventListener('error',e=>toast('เกิดข้อผิดพลาด: '+(e.message||'ไม่ทราบสาเหตุ'),'bad'));
+window.addEventListener('unhandledrejection',e=>toast('เกิดข้อผิดพลาด: '+((e.reason&&e.reason.message)||'การเชื่อมต่อ'),'bad'));
+(function(){const bg=$('#bg');for(let i=0;i<45;i++)bg.append(h('b',{style:`left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*4}s`}));
+ const m=location.hash.match(/room=([A-Za-z0-9]{5})/);if(m){App.joinCode=m[1].toUpperCase();App.gm='online';App.scr='online';setTimeout(()=>toast('ได้รับคำเชิญเข้าห้อง '+App.joinCode+' — ใส่ชื่อแล้วกดเข้าร่วม'),300)}App.render()})();
+</script>
+</body>
+</html>
